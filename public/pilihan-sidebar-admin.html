@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pilihan Tampilan Sidebar Admin — Bedah Rumah BAZNAS DKI</title>
+  <title>Pilihan Gaya Sidebar Aktif — Bedah Rumah BAZNAS DKI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+</head>
+
+<body class="bg-[#f8fafc] text-slate-800 h-screen flex flex-col overflow-hidden">
+
+  <!-- BAR PILIHAN MODEL -->
+  <div
+    class="bg-[#273338] text-white px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 z-50 border-b border-slate-700 shrink-0">
+    <div class="flex items-center gap-2.5 text-xs">
+      <span class="bg-[#4F7768] text-white font-bold px-2.5 py-1 rounded">PILIHAN SIDEBAR ADMIN</span>
+      <span class="font-semibold text-slate-200">Pilih gaya sidebar admin:</span>
+      <span class="bg-[#2B5748] text-white font-bold px-2.5 py-1 rounded">PILIHAN SIDEBAR AKTIF</span>
+      <span class="font-semibold text-slate-200">Pilih gaya menu aktif di sidebar:</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+      <button onclick="showModel(1)" id="btn-1"
+        class="tab-btn px-3 py-1.5 rounded-lg bg-[#4F7768] text-white cursor-pointer">
+        Model 1: Hijau Sage (#4F7768)
+        Model 1: Tab Nyambung Kanan
+      </button>
+      <button onclick="showModel(2)" id="btn-2"
+        class="tab-btn px-3 py-1.5 rounded-lg bg-slate-700/70 text-slate-200 hover:bg-slate-600 cursor-pointer">
+        Model 2: Putih Bersih + Garis Kiri
+        Model 2: Garis Kiri + Highlight Lembut
+      </button>
+      <button onclick="showModel(3)" id="btn-3"
+        class="tab-btn px-3 py-1.5 rounded-lg bg-slate-700/70 text-slate-200 hover:bg-slate-600 cursor-pointer">
+        Model 3: Hijau Tua BAZNAS (#2B5748)
+        Model 3: Sidebar Putih Semua
+      </button>
+      <button onclick="showModel(4)" id="btn-4"
+        class="tab-btn px-3 py-1.5 rounded-lg bg-slate-700/70 text-slate-200 hover:bg-slate-600 cursor-pointer">
+        Model 4: Sidebar Ramping (Icon Rail)
+        Model 4: Hijau #4F7768 + Pill Rapi
+      </button>
+    </div>
+  </div>
+
+  <!-- AREA PREVIEW LAYOUT ADMIN -->
+  <!-- AREA PREVIEW -->
+  <div class="flex-1 flex overflow-hidden">
+
+    <!-- =============================================================== -->
+    <!-- MODEL 1: SIDEBAR HIJAU SAGE (#4F7768) SENADA HALAMAN LOGIN      -->
+    <!-- MODEL 1: TAB NYAMBUNG KE KANAN (#f8fafc)                        -->
+    <!-- =============================================================== -->
+    <aside id="sidebar-1" class="sidebar-variant w-56 bg-[#4F7768] text-white flex flex-col shrink-0">
+      <div class="h-16 px-4 border-b border-white/15 flex items-center">
+        <div class="bg-white rounded-lg px-2.5 py-1.5 w-fit">
+          <img src="/logo-baznasdki.png" alt="Logo BAZNAS" class="h-7 w-auto object-contain" />
+        </div>
+        <aside id="sidebar-1" class="sidebar-variant w-56 bg-[#2B5748] text-white flex flex-col shrink-0">
+          <div class="h-16 px-4 bg-white border-b border-[#618764]/20 flex items-center justify-center shrink-0">
+            <img src="/logo-baznasdki.png" alt="Logo BAZNAS" class="h-12 w-40 object-contain" />
+          </div>
+
+          <div class="flex-1 p-3 space-y-1.5">
+            <div class="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-white/65">
+              Menu Admin
+            </div>
+            <button
+              class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-bold bg-white text-[#2B5748] shadow-xs cursor-pointer">
+              <div class="flex-1 pt-4 pl-3 pr-0 space-y-1">
+                <button
+                  class="w-full flex items-center gap-2.5 px-4 py-3 rounded-l-xl text-xs font-bold bg-[#f8fafc] text-[#2B5748] cursor-pointer">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <span>Input Titik Rumah</span>
+                </button>
+              </div>
+
+              <div class="p-3 border-t border-white/15 space-y-2.5 bg-black/10">
+                <div class="flex items-center gap-2.5 px-1.5">
+                  <div class="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center text-xs font-bold">A</div>
+                  <div class="p-3 border-t border-white/15 space-y-2.5 bg-black/15">
+                    <div class="flex items-center gap-2 px-1">
+                      <div
+                        class="w-7 h-7 rounded-lg bg-[#9CB080]/30 text-white flex items-center justify-center text-xs font-bold">
+                        A</div>
+                      <div class="min-w-0">
+                        <div class="text-[11px] font-bold truncate">Admin BAZNAS DKI</div>
+                        <div class="text-[10px] text-white/70">Pengelola Data</div>
+                        <div class="text-[10px] text-emerald-100/70">Pengelola Data</div>
+                      </div>
+                    </div>
+                    <button
+                      class="w-full py-2 rounded-lg text-xs font-bold border border-white/30 hover:bg-white hover:text-[#4F7768] transition cursor-pointer">
+                      <button
+                        class="w-full py-2 rounded-lg text-xs font-bold bg-white/10 hover:bg-white hover:text-[#2B5748] transition cursor-pointer">
+                        Keluar
+                      </button>
+                  </div>
+        </aside>
+
+        <!-- =============================================================== -->
+        <!-- MODEL 2: SIDEBAR PUTIH BERSIH + AKSEN GARIS KIRI                -->
+        <!-- MODEL 2: GARIS KIRI TERANG + HIGHLIGHT TRANSPARAN LEMBUT        -->
+        <!-- =============================================================== -->
+        <aside id="sidebar-2" class="sidebar-variant hidden w-56 bg-white border-r border-slate-200 flex-col shrink-0">
+          <div class="h-16 px-4 border-b border-slate-200 flex items-center">
+            <img src="/logo-baznasdki.png" alt="Logo BAZNAS" class="h-9 w-auto object-contain" />
+            <aside id="sidebar-2" class="sidebar-variant hidden w-56 bg-[#2B5748] text-white flex-col shrink-0">
+              <div class="h-16 px-4 bg-white border-b border-[#618764]/20 flex items-center justify-center shrink-0">
+                <img src="/logo-baznasdki.png" alt="Logo BAZNAS" class="h-12 w-40 object-contain" />
+              </div>
+
+              <div class="flex-1 py-4 space-y-1">
+                <div class="px-4 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Menu Admin
+                </div>
+                <button
+                  class="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-[#2B5748] bg-[#9CB080]/15 border-l-4 border-[#2B5748] cursor-pointer">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <button
+                    class="w-full flex items-center gap-2.5 px-4 py-3 text-xs font-bold bg-white/15 text-white border-l-4 border-[#9CB080] cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0 text-[#9CB080]" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2.2">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                    <span>Input Titik Rumah</span>
+                  </button>
+              </div>
+
+              <div class="p-3 border-t border-slate-200 space-y-2 bg-slate-50/70">
+                <div class="p-3 border-t border-white/15 space-y-2.5 bg-black/15">
+                  <div class="flex items-center gap-2 px-1">
+                    <div
+                      class="w-7 h-7 rounded-lg bg-[#9CB080]/25 text-[#2B5748] flex items-center justify-center text-xs font-bold">
+                      A</div>
+                    <div
+                      class="w-7 h-7 rounded-lg bg-[#9CB080]/30 text-white flex items-center justify-center text-xs font-bold">
+                      A</div>
+                    <div class="min-w-0">
+                      <div class="text-[11px] font-bold text-slate-800 truncate">Admin BAZNAS DKI</div>
+                      <div class="text-[10px] text-slate-400">Pengelola Data</div>
+                      <div class="text-[11px] font-bold truncate">Admin BAZNAS DKI</div>
+                      <div class="text-[10px] text-emerald-100/70">Pengelola Data</div>
+                    </div>
+                  </div>
+                  <button
+                    class="w-full py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:text-red-700 hover:border-red-200 transition cursor-pointer">
+                    <button
+                      class="w-full py-2 rounded-lg text-xs font-bold bg-white/10 hover:bg-white hover:text-[#2B5748] transition cursor-pointer">
+                      Keluar
+                    </button>
+                </div>
+            </aside>
+
+            <!-- =============================================================== -->
+            <!-- MODEL 3: SIDEBAR HIJAU TUA RESMI BAZNAS (#2B5748)               -->
+            <!-- MODEL 3: SIDEBAR PUTIH SEMUA + MENU AKTIF HIJAU                 -->
+            <!-- =============================================================== -->
+            <aside id="sidebar-3" class="sidebar-variant hidden w-56 bg-[#2B5748] text-white flex-col shrink-0">
+              <div class="h-16 px-4 border-b border-white/15 flex items-center">
+                <div class="bg-white rounded-lg px-2.5 py-1.5 w-fit">
+                  <img src="/logo-baznasdki.png" alt="Logo BAZNAS" class="h-7 w-auto object-contain" />
+                </div>
+                <aside id="sidebar-3"
+                  class="sidebar-variant hidden w-56 bg-white border-r border-slate-200 flex-col shrink-0">
+                  <div
+                    class="h-16 px-4 bg-white border-b border-[#618764]/20 flex items-center justify-center shrink-0">
+                    <img src="/logo-baznasdki.png" alt="Logo BAZNAS" class="h-12 w-40 object-contain" />
+                  </div>
+
+                  <div class="flex-1 p-3 space-y-1.5">
+                    <div class="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-200/70">
+                      Menu Admin
+                    </div>
+                    <button
+                      class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-bold bg-[#9CB080]/25 text-white border border-[#9CB080]/40 cursor-pointer">
+                      <svg class="w-4 h-4 shrink-0 text-[#9CB080]" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                        <circle cx="12" cy="10" r="3" />
+                      </svg>
+                      <div class="flex-1 p-3 space-y-1">
+                        <button
+                          class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-[#2B5748] text-white shadow-xs cursor-pointer">
+                          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                            <circle cx="12" cy="10" r="3" />
+                          </svg>
+                          <span>Input Titik Rumah</span>
+                        </button>
+                      </div>
+
+                      <div class="p-3 border-t border-white/15 space-y-2.5 bg-black/15">
+                        <div class="p-3 border-t border-slate-200 space-y-2 bg-slate-50/70">
+                          <div class="flex items-center gap-2 px-1">
+                            <div
+                              class="w-7 h-7 rounded-lg bg-[#9CB080]/30 text-white flex items-center justify-center text-xs font-bold">
+                              A</div>
+                            <div
+                              class="w-7 h-7 rounded-lg bg-[#9CB080]/25 text-[#2B5748] flex items-center justify-center text-xs font-bold">
+                              A</div>
+                            <div class="min-w-0">
+                              <div class="text-[11px] font-bold truncate">Admin BAZNAS DKI</div>
+                              <div class="text-[10px] text-emerald-100/70">Pengelola Data</div>
+                              <div class="text-[11px] font-bold text-slate-800 truncate">Admin BAZNAS DKI</div>
+                              <div class="text-[10px] text-slate-400">Pengelola Data</div>
+                            </div>
+                          </div>
+                          <button
+                            class="w-full py-2 rounded-lg text-xs font-bold bg-white/10 hover:bg-white hover:text-[#2B5748] transition cursor-pointer">
+                            <button
+                              class="w-full py-2 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:text-red-700 hover:border-red-200 transition cursor-pointer">
+                              Keluar
+                            </button>
+                        </div>
+                </aside>
+
+                <!-- =============================================================== -->
+                <!-- MODEL 4: SIDEBAR RAMPING (COMPACT ICON RAIL + TOOLTIP)          -->
+                <!-- MODEL 4: SIDEBAR HIJAU SAGE (#4F7768) + PILL PUTIH RAPI         -->
+                <!-- =============================================================== -->
+                <aside id="sidebar-4"
+                  class="sidebar-variant hidden w-16 bg-white border-r border-slate-200 flex-col items-center justify-between py-3 shrink-0">
+                  <div class="flex flex-col items-center gap-4 w-full">
+                    <div
+                      class="w-10 h-10 rounded-xl bg-[#2B5748] text-white flex items-center justify-center font-extrabold text-xs">
+                      BZN
+                    </div>
+                    <aside id="sidebar-4" class="sidebar-variant hidden w-56 bg-[#4F7768] text-white flex-col shrink-0">
+                      <div
+                        class="h-16 px-4 bg-white border-b border-[#618764]/20 flex items-center justify-center shrink-0">
+                        <img src="/logo-baznasdki.png" alt="Logo BAZNAS" class="h-12 w-40 object-contain" />
+                      </div>
+
+                      <div class="w-full px-2 space-y-2 pt-2 border-t border-slate-100 flex flex-col items-center">
+                        <button title="Input Titik Rumah"
+                          class="w-11 h-11 rounded-xl bg-[#4F7768] text-white flex items-center justify-center shadow-xs cursor-pointer">
+                          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                            <circle cx="12" cy="10" r="3" />
+                          </svg>
+                        </button>
+                      </div>
+                      <div class="flex-1 p-3 space-y-1">
+                        <button
+                          class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white text-[#2B5748] shadow-xs cursor-pointer">
+                          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                            <circle cx="12" cy="10" r="3" />
+                          </svg>
+                          <span>Input Titik Rumah</span>
+                        </button>
+                      </div>
+
+                      <div class="flex flex-col items-center gap-2.5 w-full px-2">
+                        <div title="Admin BAZNAS DKI"
+                          class="w-9 h-9 rounded-lg bg-slate-100 text-[#2B5748] flex items-center justify-center text-xs font-bold">
+                          A
+                          <div class="p-3 border-t border-white/15 space-y-2.5 bg-black/10">
+                            <div class="flex items-center gap-2 px-1">
+                              <div
+                                class="w-7 h-7 rounded-lg bg-white/20 text-white flex items-center justify-center text-xs font-bold">
+                                A</div>
+                              <div class="min-w-0">
+                                <div class="text-[11px] font-bold truncate">Admin BAZNAS DKI</div>
+                                <div class="text-[10px] text-white/75">Pengelola Data</div>
+                              </div>
+                            </div>
+                            <button title="Keluar"
+                              class="w-10 h-10 rounded-lg border border-slate-200 text-slate-600 hover:text-red-700 hover:bg-red-50 flex items-center justify-center cursor-pointer">
+                              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                <polyline points="16 17 21 12 16 7" />
+                                <line x1="21" y1="12" x2="9" y2="12" />
+                              </svg>
+                              <button
+                                class="w-full py-2 rounded-lg text-xs font-bold bg-white/10 hover:bg-white hover:text-[#4F7768] transition cursor-pointer">
+                                Keluar
+                              </button>
+                          </div>
+                    </aside>
+
+                    <!-- ILUSTRASI AREA KERJA ADMIN (KANAN) AGAR TERBAYANG KONTEKSNYA -->
+                    <!-- AREA KERJA KANAN -->
+                    <div class="flex-1 flex flex-col min-w-0 bg-[#f8fafc]">
+                      <header
+                        class="h-16 bg-white border-b border-[#618764]/20 px-6 flex items-center justify-between shrink-0">
+                        <div>
+                          <div class="text-sm font-bold text-[#273338]">Input Titik Rumah</div>
+                          <div className="text-[11px] text-[#618764] font-medium"
+                            style="font-size:11px; color:#618764;">BAZNAS (BAZIS) Provinsi DKI Jakarta</div>
+                          <div style="font-size:11px; color:#618764; font-weight:500;">BAZNAS (BAZIS) Provinsi DKI
+                            Jakarta</div>
+                        </div>
+                        <div
+                          class="text-xs text-[#2B5748] bg-[#9CB080]/15 border border-[#9CB080] px-3 py-1.5 rounded-md font-semibold">
+                          Tahun Anggaran 2026
+                        </div>
+                      </header>
+
+                      <div class="flex-1 flex p-4 gap-4 overflow-hidden">
+                        <!-- Mockup Form Kiri -->
+                        <div class="w-72 bg-white rounded-xl border border-slate-200 p-4 space-y-3 shrink-0">
+                          <div class="text-xs font-bold text-[#273338] pb-2 border-b border-slate-100">Input Titik Rumah
+                            Baru</div>
+                          <div class="h-8 bg-slate-100 rounded-lg"></div>
+                          <div class="h-8 bg-slate-100 rounded-lg"></div>
+                          <div class="h-8 bg-slate-100 rounded-lg"></div>
+                          <div class="h-14 bg-slate-100 rounded-lg"></div>
+                          <div class="h-14 bg-slate-50 border border-slate-200 rounded-lg"></div>
+                          <div class="h-9 bg-[#2B5748] rounded-lg"></div>
+                        </div>
+
+                        <!-- Mockup Peta + Tabel Kanan -->
+                        <div class="flex-1 flex flex-col gap-4">
+                          <div
+                            class="flex-1 bg-slate-200/70 rounded-2xl border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-500">
+                            Area Peta Pemilih Koordinat Rumah
+                          </div>
+                          <div
+                            class="flex-1 bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-center text-xs font-bold text-slate-400">
+                            Tabel Daftar Titik Rumah (60 Unit)
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+
+                  <script>
+                    function showModel(num) {
+                      document.querySelectorAll(".sidebar-variant").forEach((el) => {
+                        el.classList.add("hidden");
+                        el.classList.remove("flex");
+                      });
+                      const target = document.getElementById("sidebar-" + num);
+                      target.classList.remove("hidden");
+                      target.classList.add("flex");
+
+                      document.querySelectorAll(".tab-btn").forEach((btn) => {
+                        btn.className = "tab-btn px-3 py-1.5 rounded-lg bg-slate-700/70 text-slate-200 hover:bg-slate-600 cursor-pointer";
+                      });
+                      document.getElementById("btn-" + num).className =
+                        "tab-btn px-3 py-1.5 rounded-lg bg-[#4F7768] text-white cursor-pointer";
+                    }
+                  </script>
+</body>
+
+</html>

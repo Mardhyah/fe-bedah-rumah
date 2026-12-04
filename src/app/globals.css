@@ -1,0 +1,108 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@import "leaflet.markercluster/dist/MarkerCluster.css";
+@import "leaflet.markercluster/dist/MarkerCluster.Default.css";
+
+/* Reset & pastikan map ter-render */
+html, body {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.leaflet-container {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 400px !important;
+  background-color: #f1f5f9 !important;
+  z-index: 10 !important;
+}
+
+/* Custom Marker Cluster dengan Palette Baru:
+   #273338 (Dark Slate Teal / Dominan Gelap)
+   #2B5748 (Deep Forest Green)
+   #618764 (Medium Sage Green)
+   #9CB080 (Light Olive Moss Green)
+*/
+.custom-cluster-pie {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-weight: 800;
+  font-size: 11px;
+  box-shadow: 0 4px 14px rgba(39, 51, 56, 0.45);
+  transition: transform 0.2s ease;
+}
+
+.custom-cluster-pie:hover {
+  transform: scale(1.1);
+}
+
+.cluster-high {
+  background: radial-gradient(circle, #273338 0%, #202b2f 100%);
+  color: #9CB080;
+  border: 3px solid #618764;
+}
+
+.cluster-medium {
+  background: radial-gradient(circle, #2B5748 0%, #1f4035 100%);
+  color: #ffffff;
+  border: 3px solid #9CB080;
+}
+
+.cluster-small {
+  background: radial-gradient(circle, #618764 0%, #4f6e52 100%);
+  color: #ffffff;
+  border: 3px solid #9CB080;
+}
+
+.cluster-low {
+  background: radial-gradient(circle, #9CB080 0%, #879a6d 100%);
+  color: #273338;
+  border: 2px solid #2B5748;
+}
+
+/* Custom Popup BAZNAS DKI Jakarta (Clean Light Theme) */
+.leaflet-popup-content-wrapper {
+  padding: 0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.16), 0 4px 10px -2px rgba(15, 23, 42, 0.08) !important;
+  border: 1px solid rgba(203, 213, 225, 0.8) !important;
+  overflow: hidden !important;
+  background: #ffffff !important;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  line-height: 1.4 !important;
+  width: 300px !important;
+}
+
+.leaflet-popup-tip {
+  background: #ffffff !important;
+  border: 1px solid rgba(203, 213, 225, 0.8) !important;
+  box-shadow: none !important;
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  top: 9px !important;
+  right: 9px !important;
+  color: #64748b !important;
+  width: 22px !important;
+  height: 22px !important;
+  font-size: 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #f1f5f9 !important;
+  border-radius: 6px !important;
+  padding: 0 !important;
+  text-decoration: none !important;
+}
+
+.leaflet-container a.leaflet-popup-close-button:hover {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+}
