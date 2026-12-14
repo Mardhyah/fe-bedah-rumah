@@ -5,8 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Eye, EyeOff, AlertCircle } from "lucide-react";
-
-const AUTH_KEY = "baznas_bedah_rumah_auth";
+import { DEMO_ACCOUNTS } from "@/constants/demoAccounts";
+import {
+  clearLoginLock,
+  getAuthSession,
+  loginWithCredentials,
+} from "@/services/authService";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -18,7 +22,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const session = window.localStorage.getItem(AUTH_KEY);
+    const session = getAuthSession();
     if (session) {
       router.replace("/admin");
     }
@@ -28,8 +32,7 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
 
-    const cleanUser = username.trim().toLowerCase();
-    if (!cleanUser || !password) {
+    if (!username.trim() || !password) {
       setError("Username dan password harus diisi.");
       return;
     }
@@ -37,27 +40,21 @@ export default function LoginPage() {
     setLoading(true);
 
     setTimeout(() => {
-      const validUser =
-        cleanUser === "admin" ||
-        cleanUser === "admin@baznasbazisdki.id" ||
-        cleanUser === "petugas";
-      const validPass = password === "baznas2026" || password === "admin123";
-
-      if (validUser && validPass) {
-        window.localStorage.setItem(
-          AUTH_KEY,
-          JSON.stringify({
-            username: cleanUser,
-            nama: "Admin BAZNAS DKI",
-            loginAt: new Date().toISOString(),
-          })
-        );
+      const result = loginWithCredentials(username, password);
+      if (result.ok) {
         router.push("/admin");
       } else {
-        setError("Username atau password salah.");
+        setError(result.message);
         setLoading(false);
       }
-    }, 200);
+    }, 180);
+  };
+
+  const handleFillDemo = (demoUsername: string, demoPassword: string) => {
+    clearLoginLock();
+    setError("");
+    setUsername(demoUsername);
+    setPassword(demoPassword);
   };
 
   return (
@@ -98,13 +95,13 @@ export default function LoginPage() {
       <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-[1000px] min-h-[560px] bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-2">
           {/* KIRI: INPUT LOGIN */}
-          <div className="p-8 sm:p-14 flex flex-col items-center justify-center text-center">
+          <div className="p-8 sm:p-12 flex flex-col items-center justify-center text-center">
             <div className="w-full max-w-[350px] flex flex-col items-center">
               <h1 className="text-2xl font-bold text-[#273338]">
                 Login Admin
               </h1>
-              <p className="text-[13px] text-slate-500 mt-1.5 mb-7">
-                Masuk untuk input data titik rumah
+              <p className="text-[13px] text-slate-500 mt-1.5 mb-6">
+                Masuk menggunakan akun peran Anda
               </p>
 
               {error && (
@@ -119,7 +116,7 @@ export default function LoginPage() {
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Username"
+                  placeholder="Username atau email"
                   className="w-full bg-slate-100 border border-slate-200/80 focus:border-[#4F7768] focus:bg-white rounded-lg px-4 py-3 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none transition"
                   autoFocus
                 />
@@ -152,7 +149,7 @@ export default function LoginPage() {
                   </button>
                   {forgotInfo && (
                     <p className="text-[11.5px] text-slate-600 bg-slate-100 rounded-lg px-3 py-2 mt-2">
-                      Hubungi admin sistem BAZNAS DKI Jakarta untuk reset password.
+                      Hubungi Super Admin atau admin sistem BAZNAS DKI Jakarta untuk reset password.
                     </p>
                   )}
                 </div>
@@ -166,9 +163,29 @@ export default function LoginPage() {
                 </button>
               </form>
 
-              <p className="text-xs text-slate-400 mt-6">
-                Demo: admin / baznas2026
-              </p>
+              {/* Pilihan Cepat Akun Demo UAT (FR-70) */}
+              <div className="w-full mt-5 pt-4 border-t border-slate-100 text-left">
+                <div className="text-[11px] font-semibold text-slate-500 mb-2">
+                  Isi cepat akun demo (UAT):
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {DEMO_ACCOUNTS.map((acc) => (
+                    <button
+                      key={acc.username}
+                      type="button"
+                      onClick={() => handleFillDemo(acc.username, acc.password)}
+                      className={`text-[10.5px] font-semibold px-2.5 py-1 rounded-md border transition cursor-pointer ${
+                        username.toLowerCase() === acc.username
+                          ? "bg-[#4F7768] text-white border-[#4F7768]"
+                          : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                      }`}
+                      title={acc.ringkasanAkses}
+                    >
+                      {acc.roleLabel}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
 

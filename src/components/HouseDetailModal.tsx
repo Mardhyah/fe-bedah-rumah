@@ -75,7 +75,7 @@ export default function HouseDetailModal({
                 {house.nama}
               </h3>
               <p className="text-[11px] text-slate-500 font-mono font-semibold">
-                #{house.id} • BAZNAS (BAZIS) DKI Jakarta
+                #{house.id}  BAZNAS (BAZIS) DKI Jakarta
               </p>
             </div>
           </div>

@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { ProgramItem } from "@/components/MapComponent";
 import HouseDetailModal from "@/components/HouseDetailModal";
-import { INITIAL_DATA_RUMAH, loadHouses } from "@/components/houseData";
+import { INITIAL_UNITS, loadUnits, toProgramItem } from "@/services/houseService";
 
 // Dynamic import Leaflet tanpa SSR
 const MapView = dynamic(() => import("@/components/MapComponent"), {
@@ -40,7 +40,9 @@ const MapView = dynamic(() => import("@/components/MapComponent"), {
 });
 
 export default function HomePage() {
-  const [houses, setHouses] = useState<ProgramItem[]>(INITIAL_DATA_RUMAH);
+  const [houses, setHouses] = useState<ProgramItem[]>(() =>
+    INITIAL_UNITS.map(toProgramItem)
+  );
   const [selectedWilayah, setSelectedWilayah] = useState<string>("Semua");
   const [selectedStatus, setSelectedStatus] = useState<string>("Semua");
   const [selectedKategori, setSelectedKategori] = useState<string>("Semua");
@@ -52,7 +54,7 @@ export default function HomePage() {
   const [activeModalHouse, setActiveModalHouse] = useState<ProgramItem | null>(null);
 
   useEffect(() => {
-    setHouses(loadHouses());
+    setHouses(loadUnits().map(toProgramItem));
   }, []);
 
   useEffect(() => {
@@ -67,7 +69,7 @@ export default function HomePage() {
 
   // Fungsi refresh peta & reset semua filter tanpa perlu reload (F5)
   const handleRefresh = () => {
-    setHouses(loadHouses());
+    setHouses(loadUnits().map(toProgramItem));
     setSelectedWilayah("Semua");
     setSelectedStatus("Semua");
     setSelectedKategori("Semua");

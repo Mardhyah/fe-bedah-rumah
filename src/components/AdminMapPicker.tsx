@@ -269,7 +269,10 @@ export default function AdminMapPicker({
   }, [wilayah, editingId]);
 
   return (
-    <div className="relative w-full h-full">
+    <div
+      className="relative w-full h-full z-0 isolate"
+      style={{ isolation: "isolate", zIndex: 0 }}
+    >
       <div
         ref={containerRef}
         className="w-full h-full cursor-crosshair"
@@ -286,22 +289,20 @@ export default function AdminMapPicker({
         <button
           type="button"
           onClick={() => setBasemapMode("standard")}
-          className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
-            basemapMode === "standard"
-              ? "bg-[#2B5748] text-white"
-              : "text-slate-600 hover:bg-slate-100"
-          }`}
+          className={`px-2.5 py-1 rounded-md transition cursor-pointer ${basemapMode === "standard"
+            ? "bg-[#2B5748] text-white"
+            : "text-slate-600 hover:bg-slate-100"
+            }`}
         >
           Peta
         </button>
         <button
           type="button"
           onClick={() => setBasemapMode("satellite")}
-          className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
-            basemapMode === "satellite"
-              ? "bg-[#2B5748] text-white"
-              : "text-slate-600 hover:bg-slate-100"
-          }`}
+          className={`px-2.5 py-1 rounded-md transition cursor-pointer ${basemapMode === "satellite"
+            ? "bg-[#2B5748] text-white"
+            : "text-slate-600 hover:bg-slate-100"
+            }`}
         >
           Satelit
         </button>

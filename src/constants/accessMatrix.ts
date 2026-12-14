@@ -1,0 +1,68 @@
+import { AccessMatrix } from "@/types/auth";
+
+export const DEFAULT_ACCESS_MATRIX: AccessMatrix = {
+  dashboard: {
+    superadmin: { input: false, approve: false, view: true },
+    adminprovinsi: { input: false, approve: false, view: true },
+    verifikator: { input: false, approve: false, view: true },
+    adminwilayah: { input: false, approve: false, view: true },
+    pimpinan: { input: false, approve: false, view: true },
+    vendor: { input: false, approve: false, view: true },
+  },
+  pengajuan: {
+    superadmin: { input: true, approve: false, view: true },
+    adminprovinsi: { input: false, approve: false, view: true },
+    verifikator: { input: false, approve: false, view: true },
+    adminwilayah: { input: true, approve: false, view: true },
+    pimpinan: { input: false, approve: false, view: true },
+    vendor: { input: true, approve: false, view: true },
+  },
+  verifikasi: {
+    superadmin: { input: true, approve: true, view: true },
+    adminprovinsi: { input: false, approve: false, view: true },
+    verifikator: { input: true, approve: true, view: true },
+    adminwilayah: { input: false, approve: false, view: true },
+    pimpinan: { input: false, approve: false, view: true },
+    vendor: { input: false, approve: false, view: false },
+  },
+  rab_persetujuan: {
+    superadmin: { input: true, approve: true, view: true },
+    adminprovinsi: { input: true, approve: false, view: true },
+    verifikator: { input: false, approve: false, view: true },
+    adminwilayah: { input: false, approve: false, view: true },
+    pimpinan: { input: false, approve: false, view: true },
+    vendor: { input: true, approve: false, view: true },
+  },
+  pencairan: {
+    superadmin: { input: true, approve: false, view: true },
+    adminprovinsi: { input: true, approve: false, view: true },
+    verifikator: { input: false, approve: false, view: false },
+    adminwilayah: { input: true, approve: false, view: true },
+    pimpinan: { input: false, approve: false, view: true },
+    vendor: { input: false, approve: false, view: true },
+  },
+  vendor: {
+    superadmin: { input: true, approve: true, view: true },
+    adminprovinsi: { input: false, approve: false, view: true },
+    verifikator: { input: false, approve: false, view: true },
+    adminwilayah: { input: false, approve: false, view: true },
+    pimpinan: { input: false, approve: false, view: true },
+    vendor: { input: true, approve: false, view: true },
+  },
+  laporan: {
+    superadmin: { input: false, approve: false, view: true },
+    adminprovinsi: { input: false, approve: false, view: true },
+    verifikator: { input: false, approve: false, view: true },
+    adminwilayah: { input: false, approve: false, view: true },
+    pimpinan: { input: false, approve: false, view: true },
+    vendor: { input: false, approve: false, view: true },
+  },
+  pengaturan: {
+    superadmin: { input: true, approve: true, view: true },
+    adminprovinsi: { input: false, approve: false, view: false },
+    verifikator: { input: false, approve: false, view: false },
+    adminwilayah: { input: false, approve: false, view: false },
+    pimpinan: { input: false, approve: false, view: false },
+    vendor: { input: false, approve: false, view: false },
+  },
+};
