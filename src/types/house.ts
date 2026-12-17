@@ -94,6 +94,11 @@ export interface BedahRumahUnit {
   biaya: number;
   vendorId?: string;
   vendorNama?: string;
+  jadwalSurvei?: string;
+  surveyTanggal?: string;
+  surveyLuasBangunan?: number;
+  surveyJumlahPenghuni?: number;
+  surveyCatatanKerusakan?: string;
   nomorBaPersetujuan?: string;
   tanggalMulaiSpk?: string;
   targetSelesaiSpk?: string;

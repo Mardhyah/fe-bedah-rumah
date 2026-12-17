@@ -10,9 +10,6 @@ export default function PencairanPage() {
           <Wallet className="w-6 h-6" />
         </div>
         <h2 className="text-sm font-bold text-[#273338]">Pencairan Dana, BAST &amp; Standing Instruction</h2>
-        <p className="text-xs text-slate-500 mt-1 max-w-sm">
-          Modul PPD, bukti transfer BAZNAS ke mustahik, BA Serah Terima, serta Standing Instruction (SI) ke vendor akan dibangun pada Fase 5.
-        </p>
       </div>
     </div>
   );

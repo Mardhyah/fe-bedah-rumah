@@ -16,7 +16,6 @@ export interface SimusMustahikRecord {
   bankPemilik: string;
 }
 
-// Data contoh simulasi API SIMUS (Sistem Informasi Mustahik) BAZNAS DKI
 const MOCK_SIMUS_DATA: SimusMustahikRecord[] = [
   {
     simusId: "SIMUS-2026-0812",

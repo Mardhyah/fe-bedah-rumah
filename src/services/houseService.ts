@@ -1,11 +1,13 @@
 import { INITIAL_DATA_RUMAH } from "@/components/houseData";
 import { ProgramItem } from "@/components/MapComponent";
-import { INITIAL_9_DOCUMENTS } from "@/constants/documents";
+import { INITIAL_9_DOCUMENTS, RLH_10_CRITERIA } from "@/constants/documents";
 import { STATUS_FLOW, WILAYAH_CODES } from "@/constants/statusFlow";
 import { AuthSession } from "@/types/auth";
 import {
+  AuditTrailEntry,
   BedahRumahUnit,
   MapGroupStatus,
+  RlhPhotoEntry,
   StatusCode,
   UnitDocument,
 } from "@/types/house";
@@ -49,14 +51,32 @@ function buildInitialDocs(statusKode: StatusCode): UnitDocument[] {
   }));
 }
 
+function buildInitialRlhPhotos(
+  statusKode: StatusCode,
+  lat: number,
+  lng: number
+): RlhPhotoEntry[] {
+  if (["ST-01", "ST-02", "ST-03", "ST-04"].includes(statusKode)) {
+    return [];
+  }
+  return RLH_10_CRITERIA.map((item) => ({
+    kriteriaId: item.id,
+    tahap: "survei",
+    fileName: `survei-rlh-${String(item.id).padStart(2, "0")}.jpg`,
+    takenAt: "2026-11-14 10:15",
+    lat,
+    lng,
+    hasMetadata: true,
+  }));
+}
+
 function enrichProgramItem(item: ProgramItem, index: number): BedahRumahUnit {
   const statusKode = deriveStatusCode(item.status, index);
   const meta = STATUS_FLOW[statusKode];
   const kodeWil = WILAYAH_CODES[item.wilayah] || "DKI";
   const numPart = item.id.replace(/\D/g, "").padStart(4, "0");
 
-  // Sebagian unit ditugaskan ke vendor demo VND-01 agar akun demo vendor memiliki data
-  const hasVendor = !["ST-01", "ST-02", "ST-03"].includes(statusKode);
+  const hasVendor = !["ST-01", "ST-02", "ST-03", "ST-04"].includes(statusKode);
   const assignDemoVendor = hasVendor && (index % 3 === 0 || item.wilayah === "Jakarta Timur");
 
   const isOverSla = statusKode === "ST-02" && index % 4 === 0;
@@ -99,6 +119,13 @@ function enrichProgramItem(item: ProgramItem, index: number): BedahRumahUnit {
         ? "CV Karya Konstruksi Jaya"
         : "PT Bangun Amanah Sejahtera"
       : undefined,
+    jadwalSurvei: !["ST-01", "ST-02", "ST-03"].includes(statusKode) ? "2026-11-14" : undefined,
+    surveyTanggal: hasVendor ? "2026-11-14" : undefined,
+    surveyLuasBangunan: hasVendor ? 36 : undefined,
+    surveyJumlahPenghuni: hasVendor ? (index % 4) + 2 : undefined,
+    surveyCatatanKerusakan: hasVendor
+      ? "Atap bocor di ruang utama, dinding lembab, serta saluran sanitasi perlu perbaikan."
+      : undefined,
     progresPersen: meta.progresDefault,
     slaHariTersisa: isOverSla ? -1 : meta.slaHariKerja ?? 0,
     isOverSla,
@@ -115,7 +142,7 @@ function enrichProgramItem(item: ProgramItem, index: number): BedahRumahUnit {
             },
           ]
         : [],
-    fotoRlh: [],
+    fotoRlh: buildInitialRlhPhotos(statusKode, item.lat, item.lng),
     defectList: hasOpenDefect
       ? [
           {
@@ -170,7 +197,6 @@ export function resetUnitsToInitial(): BedahRumahUnit[] {
   return INITIAL_UNITS;
 }
 
-/** Membatasi cakupan unit sesuai peran (FR-02): Admin Wilayah -> wilayahnya; Vendor -> unit ditugaskan */
 export function filterUnitsForSession(
   units: BedahRumahUnit[],
   session: AuthSession | null
@@ -185,7 +211,6 @@ export function filterUnitsForSession(
   return units;
 }
 
-/** Menyamarkan sebagian NIK / No. KK / Rekening sesuai NFR-03 & UU PDP */
 export function maskSensitiveNumber(value: string): string {
   const clean = value.trim();
   if (clean.length <= 6) return "******";
@@ -194,7 +219,6 @@ export function maskSensitiveNumber(value: string): string {
   return `${prefix}******${suffix}`;
 }
 
-/** Mengecek duplikasi NIK atau No. KK se-DKI (FR-08) */
 export function checkDuplicateNikOrKk(
   units: BedahRumahUnit[],
   nik: string,
@@ -218,6 +242,72 @@ export function generateNextUnitId(units: BedahRumahUnit[]): string {
     return num > max ? num : max;
   }, 0);
   return `BDR-${String(maxNum + 1).padStart(2, "0")}`;
+}
+
+export function createDefault9Documents(
+  statusTanah: BedahRumahUnit["statusTanah"] = "Milik Sendiri"
+): UnitDocument[] {
+  return INITIAL_9_DOCUMENTS.map((doc) => ({
+    docId: doc.docId,
+    nama: doc.nama,
+    tahap: doc.tahap,
+    wajib: doc.docId === "DOC-04" ? statusTanah === "Warisan" : doc.wajib,
+    statusVerifikasi: "Menunggu",
+  }));
+}
+
+export function normalize9Documents(
+  existingDocs: UnitDocument[] | undefined,
+  statusTanah: BedahRumahUnit["statusTanah"]
+): UnitDocument[] {
+  const byId = new Map((existingDocs || []).map((d) => [d.docId, d]));
+  return INITIAL_9_DOCUMENTS.map((def) => {
+    const prev = byId.get(def.docId);
+    const wajib = def.docId === "DOC-04" ? statusTanah === "Warisan" : def.wajib;
+    return prev
+      ? { ...prev, nama: def.nama, tahap: def.tahap, wajib }
+      : {
+          docId: def.docId,
+          nama: def.nama,
+          tahap: def.tahap,
+          wajib,
+          statusVerifikasi: "Menunggu",
+        };
+  });
+}
+
+export function getMissingMandatory9DocNames(
+  dokumen: UnitDocument[] | undefined,
+  statusTanah: BedahRumahUnit["statusTanah"]
+): string[] {
+  const normalized = normalize9Documents(dokumen, statusTanah);
+  return normalized.filter((d) => d.wajib && !d.fileName).map((d) => d.nama);
+}
+
+export function countUploaded9Docs(dokumen: UnitDocument[] | undefined): number {
+  const byId = new Map((dokumen || []).map((d) => [d.docId, d]));
+  return INITIAL_9_DOCUMENTS.filter((def) => Boolean(byId.get(def.docId)?.fileName)).length;
+}
+
+export function appendAuditEntry(
+  unit: BedahRumahUnit,
+  session: AuthSession | null,
+  aksi: string,
+  detail: string
+): AuditTrailEntry[] {
+  const entry: AuditTrailEntry = {
+    id: `AUD-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    waktu: new Date().toLocaleString("id-ID"),
+    pelaku: session?.nama || "Sistem",
+    peran: session?.roleLabel || "Pengelola",
+    aksi,
+    detail,
+  };
+  return [entry, ...(unit.auditTrail || [])];
+}
+
+export function getUnitById(units: BedahRumahUnit[], id: string): BedahRumahUnit | undefined {
+  return units.find((u) => u.id.toLowerCase() === id.toLowerCase());
 }
 
 export function toProgramItem(unit: BedahRumahUnit): ProgramItem {

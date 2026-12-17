@@ -10,9 +10,6 @@ export default function RabPersetujuanPage() {
           <FileCheck2 className="w-6 h-6" />
         </div>
         <h2 className="text-sm font-bold text-[#273338]">RAB, Desain &amp; Berita Acara Persetujuan</h2>
-        <p className="text-xs text-slate-500 mt-1 max-w-sm">
-          Modul unggah RAB (&le; Rp55 juta) oleh Vendor, persetujuan Super Admin, serta penerbitan Berita Acara oleh Admin Provinsi akan dibangun pada Fase 4.
-        </p>
       </div>
     </div>
   );

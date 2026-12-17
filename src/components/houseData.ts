@@ -1,7 +1,6 @@
 import { ProgramItem } from "./MapComponent";
 
 export const INITIAL_DATA_RUMAH: ProgramItem[] = [
-  // 1. Jakarta Pusat (10 Rumah)
   { id: "BDR-01", nama: "Rumah Bpk. Syarifuddin", alamat: "Jl. Kebon Sirih Barat RT 02/01", wilayah: "Jakarta Pusat", status: "Dibayarkan", lat: -6.1835, lng: 106.8315, biaya: 50000000 },
   { id: "BDR-02", nama: "Rumah Ibu Nurhayati", alamat: "Jl. Kebon Kacang RT 05/03", wilayah: "Jakarta Pusat", status: "Rumah Terbangun", lat: -6.1952, lng: 106.8152, biaya: 50000000 },
   { id: "BDR-03", nama: "Rumah Bpk. Rustam", alamat: "Johar Baru Utara RT 01/04", wilayah: "Jakarta Pusat", status: "Dibayarkan", lat: -6.1851, lng: 106.8524, biaya: 50000000 },
@@ -13,7 +12,6 @@ export const INITIAL_DATA_RUMAH: ProgramItem[] = [
   { id: "BDR-09", nama: "Rumah Ibu Khadijah", alamat: "Galur RT 06/02", wilayah: "Jakarta Pusat", status: "Rumah Terbangun", lat: -6.1745, lng: 106.8512, biaya: 50000000 },
   { id: "BDR-10", nama: "Rumah Bpk. Anwar", alamat: "Kwitang RT 03/05", wilayah: "Jakarta Pusat", status: "Pengajuan", lat: -6.1812, lng: 106.8415, biaya: 50000000 },
 
-  // 2. Jakarta Utara (14 Rumah)
   { id: "BDR-11", nama: "Rumah Bpk. Slamet Riyadi", alamat: "Cilincing Barat RT 04/05", wilayah: "Jakarta Utara", status: "Dibayarkan", lat: -6.1152, lng: 106.9285, biaya: 50000000 },
   { id: "BDR-12", nama: "Rumah Ibu Aminah", alamat: "Kalibaru Timur RT 02/07", wilayah: "Jakarta Utara", status: "Dibayarkan", lat: -6.1082, lng: 106.9395, biaya: 50000000 },
   { id: "BDR-13", nama: "Rumah Bpk. Kartolo", alamat: "Muara Angke RT 06/02", wilayah: "Jakarta Utara", status: "Rumah Terbangun", lat: -6.1185, lng: 106.7752, biaya: 50000000 },
@@ -29,7 +27,6 @@ export const INITIAL_DATA_RUMAH: ProgramItem[] = [
   { id: "BDR-23", nama: "Rumah Ibu Fatimah", alamat: "Warakas RT 02/03", wilayah: "Jakarta Utara", status: "Pengerjaan", lat: -6.1282, lng: 106.8785, biaya: 50000000 },
   { id: "BDR-24", nama: "Rumah Bpk. Basuki", alamat: "Sukapura RT 01/06", wilayah: "Jakarta Utara", status: "Dibayarkan", lat: -6.1425, lng: 106.9285, biaya: 50000000 },
 
-  // 3. Jakarta Barat (12 Rumah)
   { id: "BDR-25", nama: "Rumah Ibu Ratna", alamat: "Cengkareng Barat RT 07/02", wilayah: "Jakarta Barat", status: "Pengajuan", lat: -6.1485, lng: 106.7215, biaya: 50000000 },
   { id: "BDR-26", nama: "Rumah Bpk. Marzuki", alamat: "Kalideres RT 03/04", wilayah: "Jakarta Barat", status: "Pengerjaan", lat: -6.1552, lng: 106.7025, biaya: 50000000 },
   { id: "BDR-27", nama: "Rumah Bpk. Tohir", alamat: "Tambora RT 01/05", wilayah: "Jakarta Barat", status: "Dibayarkan", lat: -6.1465, lng: 106.8042, biaya: 50000000 },
@@ -43,7 +40,6 @@ export const INITIAL_DATA_RUMAH: ProgramItem[] = [
   { id: "BDR-35", nama: "Rumah Bpk. Taufik", alamat: "Grogol RT 02/04", wilayah: "Jakarta Barat", status: "Rumah Terbangun", lat: -6.1652, lng: 106.7852, biaya: 50000000 },
   { id: "BDR-36", nama: "Rumah Ibu Kartini", alamat: "Palmerah RT 05/01", wilayah: "Jakarta Barat", status: "Dibayarkan", lat: -6.1952, lng: 106.7925, biaya: 50000000 },
 
-  // 4. Jakarta Selatan (11 Rumah)
   { id: "BDR-37", nama: "Rumah Bpk. Sobirin", alamat: "Pasar Minggu RT 02/08", wilayah: "Jakarta Selatan", status: "Pengajuan", lat: -6.2845, lng: 106.8425, biaya: 50000000 },
   { id: "BDR-38", nama: "Rumah Bpk. Jaelani", alamat: "Jagakarsa RT 05/02", wilayah: "Jakarta Selatan", status: "Pengerjaan", lat: -6.3285, lng: 106.8285, biaya: 50000000 },
   { id: "BDR-39", nama: "Rumah Ibu Halimah", alamat: "Mampang Prapatan RT 01/03", wilayah: "Jakarta Selatan", status: "Rumah Terbangun", lat: -6.2485, lng: 106.8285, biaya: 50000000 },
@@ -56,7 +52,6 @@ export const INITIAL_DATA_RUMAH: ProgramItem[] = [
   { id: "BDR-46", nama: "Rumah Ibu Sa'adah", alamat: "Cilandak Barat RT 03/02", wilayah: "Jakarta Selatan", status: "Rumah Terbangun", lat: -6.2952, lng: 106.7952, biaya: 50000000 },
   { id: "BDR-47", nama: "Rumah Bpk. Samsul", alamat: "Kebayoran Lama Utara RT 05/01", wilayah: "Jakarta Selatan", status: "Dibayarkan", lat: -6.2385, lng: 106.7785, biaya: 50000000 },
 
-  // 5. Jakarta Timur (11 Rumah)
   { id: "BDR-48", nama: "Rumah Bpk. Sulaeman", alamat: "Cakung Barat RT 03/05", wilayah: "Jakarta Timur", status: "Pengajuan", lat: -6.1852, lng: 106.9425, biaya: 50000000 },
   { id: "BDR-49", nama: "Rumah Ibu Komariah", alamat: "Pulogebang RT 06/04", wilayah: "Jakarta Timur", status: "Pengajuan", lat: -6.2125, lng: 106.9525, biaya: 50000000 },
   { id: "BDR-50", nama: "Rumah Bpk. Wardoyo", alamat: "Duren Sawit RT 02/01", wilayah: "Jakarta Timur", status: "Pengerjaan", lat: -6.2315, lng: 106.9152, biaya: 50000000 },
@@ -69,7 +64,6 @@ export const INITIAL_DATA_RUMAH: ProgramItem[] = [
   { id: "BDR-57", nama: "Rumah Bpk. Salim", alamat: "Kampung Melayu RT 05/02", wilayah: "Jakarta Timur", status: "Pengajuan", lat: -6.2252, lng: 106.8625, biaya: 50000000 },
   { id: "BDR-58", nama: "Rumah Ibu Rukayah", alamat: "Matraman RT 01/05", wilayah: "Jakarta Timur", status: "Dibayarkan", lat: -6.2052, lng: 106.8625, biaya: 50000000 },
 
-  // 6. Kepulauan Seribu (2 Rumah)
   { id: "BDR-59", nama: "Rumah Bpk. Bahtiar", alamat: "Pulau Panggang RT 02/01", wilayah: "Kepulauan Seribu", status: "Dibayarkan", lat: -5.7425, lng: 106.6025, biaya: 50000000 },
   { id: "BDR-60", nama: "Rumah Ibu Nurbaeti", alamat: "Pulau Kelapa RT 01/03", wilayah: "Kepulauan Seribu", status: "Rumah Terbangun", lat: -5.6525, lng: 106.5652, biaya: 50000000 },
 ];

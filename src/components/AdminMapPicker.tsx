@@ -27,7 +27,6 @@ const STATUS_DOT_COLOR: Record<ProgramItem["status"], string> = {
   Dibayarkan: "#10b981",
 };
 
-// Pin target aktif (dapat digeser untuk presisi koordinat rumah)
 const createPickerPinIcon = () =>
   L.divIcon({
     className: "custom-picker-pin",
@@ -73,7 +72,6 @@ export default function AdminMapPicker({
     onSelectExistingRef.current = onSelectExisting;
   }, [onSelectExisting]);
 
-  // Inisialisasi peta picker Leaflet
   useEffect(() => {
     if (!containerRef.current) return;
 
@@ -108,7 +106,6 @@ export default function AdminMapPicker({
     const existingLayer = L.layerGroup().addTo(map);
     existingLayerRef.current = existingLayer;
 
-    // Muat batas kecamatan agar admin mudah melihat wilayah & deteksi otomatis wilayah saat klik
     let isMounted = true;
     fetch("/jakarta-kecamatan.geojson")
       .then((res) => res.json())
@@ -138,7 +135,6 @@ export default function AdminMapPicker({
               { sticky: true, direction: "top", opacity: 0.9 }
             );
 
-            // Klik di dalam poligon kecamatan mengisi koordinat sekaligus mendeteksi wilayahnya
             layer.on("click", (e: L.LeafletMouseEvent) => {
               L.DomEvent.stopPropagation(e);
               const pickedLat = Number(e.latlng.lat.toFixed(6));
@@ -152,7 +148,6 @@ export default function AdminMapPicker({
       })
       .catch((err) => console.warn("Gagal memuat batas kecamatan:", err));
 
-    // Fallback klik di luar poligon (misal Kepulauan Seribu atau area perbatasan)
     map.on("click", (e: L.LeafletMouseEvent) => {
       const pickedLat = Number(e.latlng.lat.toFixed(6));
       const pickedLng = Number(e.latlng.lng.toFixed(6));
@@ -173,7 +168,6 @@ export default function AdminMapPicker({
     };
   }, []);
 
-  // Switch basemap Peta vs Satelit
   useEffect(() => {
     if (!mapRef.current || !standardLayerRef.current || !satelliteLayerRef.current) return;
     if (basemapMode === "satellite") {
@@ -185,13 +179,11 @@ export default function AdminMapPicker({
     }
   }, [basemapMode]);
 
-  // Render titik rumah eksisting di peta agar admin tidak input dobel
   useEffect(() => {
     if (!existingLayerRef.current) return;
     existingLayerRef.current.clearLayers();
 
     items.forEach((item) => {
-      // Lewati item yang sedang diedit karena digantikan oleh pin target
       if (editingId && item.id === editingId) return;
 
       const dotColor = STATUS_DOT_COLOR[item.status] || "#2B5748";
@@ -205,7 +197,7 @@ export default function AdminMapPicker({
 
       circle.bindTooltip(
         `<div style="font-size: 11px;">
-          <div style="font-weight: 700;">${item.id} • ${item.nama}</div>
+          <div style="font-weight: 700;">${item.id} - ${item.nama}</div>
           <div style="font-size: 10px; color: #475569;">${item.alamat} (${item.status})</div>
           <div style="font-size: 9.5px; color: #2B5748; font-weight: 600;">Klik titik untuk edit</div>
         </div>`,
@@ -221,7 +213,6 @@ export default function AdminMapPicker({
     });
   }, [items, editingId]);
 
-  // Tampilkan & sinkronkan pin target yang dapat digeser (draggable)
   useEffect(() => {
     if (!mapRef.current) return;
 
@@ -254,7 +245,6 @@ export default function AdminMapPicker({
     }
   }, [lat, lng]);
 
-  // Arahkan kamera saat memilih item edit atau ganti wilayah
   useEffect(() => {
     if (!mapRef.current) return;
     if (editingId && lat !== null && lng !== null) {
@@ -279,13 +269,11 @@ export default function AdminMapPicker({
         style={{ position: "absolute", inset: 0 }}
       />
 
-      {/* Petunjuk klik peta */}
-      <div className="absolute top-3 left-3 z-[400] bg-white/95 backdrop-blur-sm border border-[#9CB080] px-3 py-1.5 rounded-lg shadow-sm text-[11px] font-semibold text-[#273338] pointer-events-none">
+      <div className="absolute top-3 left-3 z-[400] bg-white/95 backdrop-blur-sm border border-[#9CB080] px-3 py-1.5 rounded-lg shadow-sm text-xs font-semibold text-[#273338] pointer-events-none">
         Klik pada peta untuk menentukan titik rumah, atau klik titik berwarna untuk edit data
       </div>
 
-      {/* Pengalih Peta vs Satelit */}
-      <div className="absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur-sm border border-slate-200 rounded-lg p-1 shadow-sm flex items-center gap-1 text-[11px] font-bold text-slate-700">
+      <div className="absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur-sm border border-slate-200 rounded-lg p-1 shadow-sm flex items-center gap-1 text-xs font-bold text-slate-700">
         <button
           type="button"
           onClick={() => setBasemapMode("standard")}

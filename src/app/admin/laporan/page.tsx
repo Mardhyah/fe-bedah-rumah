@@ -10,9 +10,6 @@ export default function LaporanPage() {
           <BarChart3 className="w-6 h-6" />
         </div>
         <h2 className="text-sm font-bold text-[#273338]">Laporan Program Bedah Rumah (Excel &amp; PDF)</h2>
-        <p className="text-xs text-slate-500 mt-1 max-w-sm">
-          Modul ekspor 6 laporan resmi BRD (pengajuan, progres vendor, pencairan, defect, profil unit, dan target realisasi) akan dibangun pada Fase 6.
-        </p>
       </div>
     </div>
   );

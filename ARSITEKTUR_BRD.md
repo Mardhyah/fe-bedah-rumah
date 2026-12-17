@@ -1,189 +1,173 @@
-# Arsitektur & Blueprint Implementasi Frontend — SI Bedah Rumah BAZNAS (BAZIS) DKI Jakarta
+# Arsitektur & Panduan Implementasi — SI Bedah Rumah BAZNAS (BAZIS) DKI Jakarta
 
-Dokumen ini merangkum pemetaan kebutuhan dari **`public/assets/BRD Sistem Informasi Bedah Rumah BAZNAS (BAZIS) Provinsi DKI Jakarta (2).pdf`** (Versi 1.0, 28 halaman) ke dalam rancangan struktur kode frontend Next.js + TypeScript pada proyek `fe-bedah-rumah`.
+Dokumen ini menjadi panduan ringkas pengembangan frontend Next.js + TypeScript pada `fe-bedah-rumah` berdasarkan **`public/assets/BRD Sistem Informasi Bedah Rumah BAZNAS (BAZIS) Provinsi DKI Jakarta (2).pdf`** (v1.0).
 
 ---
 
-## 1. Ringkasan Bisnis & Cakupan Sistem
+## 1. Gambaran Besar Sistem
 
 - **Nama Sistem**: Sistem Informasi Bedah Rumah (SI Bedah Rumah) BAZNAS (BAZIS) Provinsi DKI Jakarta
-- **Pemilik Bisnis**: Bidang Pemberdayaan, BAZNAS (BAZIS) Provinsi DKI Jakarta
-- **Cakupan Wilayah**: 5 Kota Administrasi (`Jakarta Pusat`, `Jakarta Utara`, `Jakarta Barat`, `Jakarta Selatan`, `Jakarta Timur`) dan 1 Kabupaten (`Kepulauan Seribu`)
-- **Pagu Bantuan Maksimal**: **Rp55.000.000** per unit rumah (`FR-03`, `FR-17`) — dicairkan **1 kali per unit**
-- **Out of Scope (v1.0)**:
-  - Proses transfer perbankan otomatis (sistem hanya mencatat PPD & bukti transfer)
-  - Proses tender/pengadaan vendor (vendor didaftarkan oleh Super Admin)
-  - Integrasi langsung ke sistem akuntansi/keuangan eksternal
+- **Cakupan Wilayah**: 5 Kota (`Jakarta Pusat`, `Jakarta Utara`, `Jakarta Barat`, `Jakarta Selatan`, `Jakarta Timur`) + 1 Kabupaten (`Kepulauan Seribu`)
+- **Pagu Maksimal**: **Rp55.000.000** per unit rumah (`FR-03`, `FR-17`), dicairkan **1 kali per unit** (`FR-33`)
+- **Di Luar Lingkup (v1.0)**: Transfer bank otomatis (sistem hanya mencatat PPD & bukti transfer), proses tender vendor, dan integrasi langsung ke sistem akuntansi eksternal.
 
----
-
-## 2. Perbandingan Kondisi Kode Saat Ini vs Kebutuhan BRD
-
-| Modul / File Saat Ini | Kondisi Saat Ini | Yang Perlu Ditambahkan / Disesuaikan (BRD) |
-| :--- | :--- | :--- |
-| **Peta Sebaran** (`src/app/page.tsx`, `src/components/MapComponent.tsx`, `src/components/MapPopup.ts`) | - 4 warna pin (`Pengajuan`, `Pengerjaan`, `Rumah Terbangun`, `Dibayarkan`)<br>- GeoJSON 42 kecamatan + arsir wilayah<br>- Popup ringkas & side-drawer | - **Marker Clustering** dengan angka jumlah unit (`FR-60`)<br>- **Bingkai merah** pada pin lewat SLA / ada *defect* terbuka (`FR-64`)<br>- Filter **Tahun Anggaran, Kecamatan, Kelurahan, Vendor** (`FR-63`)<br>- Pembatasan data sesuai cakupan peran |
-| **Detail Unit** (`src/components/HouseDetailModal.tsx`) | Side-drawer ringkas berisi foto contoh, lokasi, pelaksana, progres %, RAB, pencairan, dan 3 riwayat | Halaman profil lengkap `/admin/pengajuan/[id]` (`FR-36`): data mustahik (NIK/rekening tersamar `NFR-03`), 21 dokumen, checklist 10 foto RLH, *defect list*, dan *audit trail* (`FR-35`) |
-| **Login** (`src/app/login/page.tsx`) | 1 akun uji coba lokal (`admin` / `baznas2026`) | - 6 peran akun demo resmi BRD (`FR-70`)<br>- Penanda **"Mode Demo"** saat login demo (`FR-72`)<br>- Auto-logout 30 menit tidak aktif & kunci akun 5x gagal login (`NFR-02`)<br>- Opsi verifikasi OTP surel/WhatsApp (`FR-04`) |
-| **Master Data & Store** (`src/components/houseData.ts`) | `ProgramItem` berisi 8 field (`id, nama, alamat, wilayah, status, lat, lng, biaya`) dengan pagu contoh Rp50 jt | Struktur entitas lengkap: Mustahik, Pengajuan (`ST-01`–`ST-14`), Vendor, Survei & Progres RLH, Monitoring/Defect, Pencairan (PPD, Transfer Provinsi, SI Bank), Target per Wilayah |
-| **Dashboard Admin** (`src/app/admin/layout.tsx`, `page.tsx`, `verifikasi/page.tsx`) | Sidebar `#2B5748` dengan 2 menu (`Input Titik Rumah` dan halaman kosong `Verifikasi`) + `AdminMapPicker` | - Menu sidebar dinamis sesuai **Matriks Hak Akses** (`FR-66`, `FR-67`)<br>- Halaman ringkasan target vs realisasi, alur verifikasi 9 dokumen, persetujuan RAB/BA, pencairan, vendor, laporan Excel/PDF, dan pengaturan Super Admin |
-
----
-
-## 3. Rancangan Struktur Folder & Kode (`src/`)
-
-Struktur kode dipisahkan per tanggung jawab agar modular dan mudah disambungkan ke REST API backend di tahap berikutnya:
+### Alur Sederhana 1 Rumah (Dari Awal sampai Selesai)
 
 ```text
-src/
-├── types/                        # Definisi tipe data TypeScript sesuai entitas BRD
-│   ├── auth.ts                   # 6 Role, Session, Matriks Hak Akses (I / S / L / -)
-│   ├── house.ts                  # Mustahik, Pengajuan (ST-01..ST-14), RAB, SPK, PPD, SI
-│   ├── vendor.ts                 # Company profile, PIC, Legalitas & masa berlaku
-│   └── checklist.ts              # 9 Dokumen awal, 21 Dokumen siklus, 10 Kriteria RLH
-│
-├── constants/                    # Aturan bisnis & data referensi statis BRD
-│   ├── statusFlow.ts             # Pemetaan ST-01..ST-14 -> 4 kelompok warna peta & aturan SLA
-│   ├── documents.ts              # Daftar 21 jenis dokumen & 10 kriteria foto RLH (2025)
-│   ├── accessMatrix.ts           # Pengaturan awal matriks hak akses (Bagian 8 BRD)
-│   └── demoAccounts.ts           # 6 akun demo resmi untuk mode UAT/Demo (FR-70)
-│
-├── services/                     # Lapisan data (awal: localStorage/mock; nanti: fetch API backend)
-│   ├── authService.ts            # Login, cek hak akses (I/S/L/-), timeout 30m, lock 5x gagal
-│   ├── houseService.ts           # CRUD pengajuan, cek duplikat NIK/KK, validasi pagu 55jt, nomor BA
-│   ├── vendorService.ts          # CRUD profil vendor, PIC, legalitas, & pengingat 30 hari
-│   └── notificationService.ts    # Pemicu notifikasi N1 - N17 & pengingat SLA
-│
-├── components/
-│   ├── layout/
-│   │   ├── PublicNavbar.tsx      # Navbar halaman peta publik
-│   │   └── AdminShell.tsx        # Sidebar #2B5748 + Topbar + penanda Mode Demo + Lonceng Notifikasi
-│   ├── map/
-│   │   ├── MapComponent.tsx      # Peta utama + Cluster + GeoJSON 42 kec + bingkai merah SLA/defect
-│   │   ├── MapPopup.ts           # Popup ringkas titik rumah (tanpa NIK & rekening)
-│   │   └── AdminMapPicker.tsx    # Peta pemilih koordinat (FR-65)
-│   ├── houses/
-│   │   ├── HouseDetailModal.tsx  # Side-drawer ringkas dari peta
-│   │   ├── MustahikForm.tsx      # Form data mustahik + 9 dokumen wajib + cek duplikat NIK/KK
-│   │   ├── SurveyProgressForm.tsx# Form checklist 10 foto RLH (Survei, 0%, 50%, 100%) + GPS
-│   │   ├── MonitoringDefect.tsx  # Form monitoring Verifikator & tindak lanjut defect oleh Vendor
-│   │   └── DisbursementPanel.tsx # Pembuatan PPD, bukti transfer provinsi, & Standing Instruction (SI)
-│   └── common/                   # Komponen UI kecil (Badge ST-01..14, Masking NIK/Rekening, SLA timer)
-│
-└── app/
-    ├── page.tsx                  # Peta Sebaran & Ringkasan Wilayah (juga mode read-only Pimpinan)
-    ├── login/page.tsx            # Halaman Login 6 peran + pengisian cepat akun demo UAT
-    └── admin/
-        ├── layout.tsx            # Auth guard + AdminShell (menu mengikuti hak akses peran)
-        ├── page.tsx              # Dashboard Ringkasan (Target vs Realisasi, durasi, unit lewat SLA)
-        ├── pengajuan/
-        │   ├── page.tsx          # Daftar & Input Pengajuan + Peta Koordinat (Admin Wilayah)
-        │   └── [id]/page.tsx     # Halaman Profil Lengkap Unit Rumah (FR-36)
-        ├── verifikasi/page.tsx   # Verifikasi 9 Dokumen & Monitoring Lapangan/Defect (Verifikator)
-        ├── rab-persetujuan/page.tsx # Persetujuan RAB/Desain (Super Admin) & BA (Admin Provinsi)
-        ├── pencairan/page.tsx    # PPD, Transfer BAZNAS ke Mustahik, & SI ke Vendor
-        ├── vendor/page.tsx       # Profil, Legalitas, & Verifikasi Vendor
-        ├── laporan/page.tsx      # Unduhan 6 jenis laporan (Excel & PDF)
-        └── pengaturan/           # Khusus Super Admin
-            ├── akun/page.tsx     # Manajemen 6 peran akun & ikatan wilayah/vendor
-            ├── master-data/page.tsx # Master wilayah, kecamatan, kelurahan, target tahunan, pagu
-            └── hak-akses/page.tsx   # Matriks Checklist Hak Akses I/S/L + Audit Trail perubahan
+1. DAFTAR (Admin Wilayah)
+   Tarik data SIMUS / input mustahik + tandai titik di peta + unggah 9 dokumen wajib
+        │
+        ▼
+2. CEK DOKUMEN & SURVEI (Verifikator & Admin Wilayah)
+   Verifikator cek 9 dokumen (jika kurang → kembalikan; jika lengkap → survei 10 foto RLH & tunjuk vendor)
+        │
+        ▼
+3. RENCANA BIAYA & IZIN BANGUN (Vendor → Super Admin → Admin Provinsi)
+   Vendor unggah RAB (≤ Rp55 jt) & desain → Super Admin setujui → Admin Provinsi terbitkan BA Persetujuan
+        │
+        ▼
+4. BANGUN & CEK HASIL (Vendor ↔ Verifikator)
+   Vendor unggah SPK + laporan progres 0% → 50% → 100% → Verifikator monitoring (jika ada defect → diperbaiki)
+        │
+        ▼
+5. PENCAIRAN DANA (Admin Wilayah & Admin Provinsi)
+   Rumah dinyatakan Layak → buat PPD → BAZNAS transfer ke rekening mustahik → serah terima & SI ke rekening Vendor
 ```
 
 ---
 
-## 4. Peran Pengguna, Cakupan Data, & Akun Demo
+## 2. Peran Pengguna & Akun Uji Coba (`FR-04`, `FR-70`)
 
-| Peran | Cakupan Data | Tanggung Jawab Utama | Username Singkat & Sandi (`FR-04` / `FR-70`) |
+Sistem mendukung login dengan **username singkat** maupun **email lengkap** (`<username>@baznasbazisdki.id`).
+
+| Peran | Cakupan Data | Tugas Utama | Username & Sandi |
 | :--- | :--- | :--- | :--- |
 | **Super Admin** | Seluruh DKI | Setujui RAB/desain, verifikasi legalitas vendor, kelola akun, master data, target wilayah, matriks hak akses | `superadmin` / `superadminBR2026!` |
-| **Admin Provinsi** | Seluruh DKI | Terbitkan & tandatangani BA Persetujuan Pembangunan, unggah bukti transfer BAZNAS ke mustahik | `adminprovinsi` / `adminprovinsiBR2026!` |
-| **Verifikator** | Seluruh DKI | Verifikasi 9 dokumen awal (Setuju/Kembalikan), monitoring lapangan, & input *defect list* | `verifikator` / `verifikatorBR2026!` |
-| **Admin Wilayah** | Wilayahnya sendiri | Input mustahik & 9 dokumen, tugaskan vendor, input survei, buat PPD, unggah BA Serah Terima, formulir & bukti SI | `adminwilayah` / `adminwilayahBR2026!` |
-| **Pimpinan** | Provinsi: DKI / Wilayah: wilayahnya | Melihat dashboard, detail pengajuan, & laporan (*read-only*, tanpa aksi persetujuan) | `pimpinan` / `pimpinanBR2026!` |
-| **Vendor Pelaksana** | Unit yang ditugaskan | Lengkapi profil & legalitas, unggah RAB ($\le$ Rp55 jt), desain, SPK, progres 0%/50%/100%, perbaikan *defect*, cek pencairan | `vendor` / `vendorBR2026!` |
-
-> **Catatan Login:** Sistem login mendukung **username singkat** (seperti pada tabel di atas) maupun **format email lengkap BRD** (`<username>@baznasbazisdki.id`) sebagai alias agar tetap kompatibel saat UAT. Untuk Admin Wilayah spesifik per kota nantinya dapat menggunakan akun terikat wilayah (misal `jakpus`, `jakut`, `jakbar`, `jaksel`, `jaktim`, `kepseribu`).
+| **Admin Provinsi** | Seluruh DKI | Terbitkan BA Persetujuan Pembangunan, unggah bukti transfer BAZNAS ke rekening mustahik | `adminprovinsi` / `adminprovinsiBR2026!` |
+| **Verifikator** | Seluruh DKI | Periksa 9 dokumen awal (Setuju/Kembalikan), monitoring lapangan, input *defect list* | `verifikator` / `verifikatorBR2026!` |
+| **Admin Wilayah** | Wilayahnya saja | Input mustahik & 9 dokumen, tarik SIMUS, tunjuk vendor, input survei, buat PPD, BA Serah Terima, formulir & bukti SI | `adminwilayah` / `adminwilayahBR2026!` |
+| **Pimpinan** | DKI / Wilayahnya | Memantau dashboard, peta, detail unit, & laporan (*read-only*, tanpa aksi persetujuan) | `pimpinan` / `pimpinanBR2026!` |
+| **Vendor Pelaksana** | Unit yang ditugaskan | Lengkapi profil & legalitas, unggah RAB & desain, SPK, progres 0%/50%/100%, perbaikan *defect*, pantau pencairan | `vendor` / `vendorBR2026!` |
 
 ---
 
-## 5. Siklus 14 Status (`ST-01` s.d. `ST-14`), Peta, & SLA
+## 3. Siklus 14 Status (`ST-01` s.d. `ST-14`) & Warna Peta (`FR-61`)
 
-| Kode | Status | Langkah | Pelaku Tindakan Berikutnya | Kelompok Peta (`FR-61`) |
-| :--- | :--- | :---: | :--- | :--- |
-| `ST-01` | Draf | 1 | Admin Wilayah | Biru (*Dalam pengajuan*) |
-| `ST-02` | Diajukan, menunggu verifikasi | 2 | Verifikator | Biru (*Dalam pengajuan*) |
-| `ST-03` | Dikembalikan ke wilayah | 2 | Admin Wilayah | Biru (*Dalam pengajuan*) |
-| `ST-04` | Disetujui administrasi, menunggu survei | 3 | Admin Wilayah, Vendor | Biru (*Dalam pengajuan*) |
-| `ST-05` | Penyusunan RAB dan desain | 4 | Vendor | Biru (*Dalam pengajuan*) |
-| `ST-06` | Menunggu persetujuan RAB dan desain | 5 | Super Admin | Biru (*Dalam pengajuan*) |
-| `ST-07` | Revisi RAB dan desain | 4 | Vendor | Biru (*Dalam pengajuan*) |
-| `ST-08` | Disetujui pembangunan (BA terbit) | 6 | Vendor | Biru (*Dalam pengajuan*) |
-| `ST-09` | Pelaksanaan pembangunan | 7–8 | Vendor | Oranye (*Dalam pengerjaan*) |
-| `ST-10` | Menunggu monitoring | 9–10 | Verifikator | Oranye (*Dalam pengerjaan*) |
-| `ST-11` | Perbaikan defect | 10 | Vendor | Oranye (*Dalam pengerjaan*) |
-| `ST-12` | Layak, menunggu PPD | 11 | Admin Wilayah | Pink (*Selesai dibangun, menunggu transfer*) |
-| `ST-13` | Proses pencairan dan serah terima | 11–13 | Admin Wilayah, Admin Provinsi | Pink (*Selesai dibangun, menunggu transfer*) |
-| `ST-14` | Selesai, dana diterima vendor melalui SI | 14 | — | Hijau (*Selesai seluruh proses*) |
+> **Biar tidak tertukar:** **`ST-01`–`ST-14`** adalah status perjalanan berkas 1 unit rumah. **Tahap 1–4** di Bagian 6 adalah urutan kita membangun layar aplikasinya.
 
-### Aturan SLA (`FR-54` – `FR-56`)
-- **Verifikasi dokumen**: maksimal **2 hari kerja**
-- **Persetujuan RAB dan desain**: maksimal **2 hari kerja**
-- **Perbaikan defect**: maksimal **7 hari kerja**
-- Pengingat dikirim **H-1** dan saat SLA terlewati (`N16`). Unit yang melewati SLA atau masih memiliki *defect* terbuka ditandai **bingkai merah** pada peta (`FR-64`).
+| Warna Peta | Kelompok Proses (BRD) | Kode | Arti Status | Pelaku Berikutnya |
+| :---: | :--- | :---: | :--- | :--- |
+| 🔵 **Biru** | Dalam pengajuan | `ST-01` | Draf | Admin Wilayah |
+| 🔵 **Biru** | Dalam pengajuan | `ST-02` | Diajukan, menunggu verifikasi *(SLA 2 hari kerja)* | Verifikator |
+| 🔵 **Biru** | Dalam pengajuan | `ST-03` | Dikembalikan ke wilayah | Admin Wilayah |
+| 🔵 **Biru** | Dalam pengajuan | `ST-04` | Disetujui administrasi, menunggu survei | Admin Wilayah, Vendor |
+| 🔵 **Biru** | Dalam pengajuan | `ST-05` | Penyusunan RAB dan desain | Vendor |
+| 🔵 **Biru** | Dalam pengajuan | `ST-06` | Menunggu persetujuan RAB & desain *(SLA 2 hari kerja)* | Super Admin |
+| 🔵 **Biru** | Dalam pengajuan | `ST-07` | Revisi RAB dan desain | Vendor |
+| 🔵 **Biru** | Dalam pengajuan | `ST-08` | Disetujui pembangunan (BA terbit) | Vendor |
+| 🟠 **Oranye** | Dalam pengerjaan | `ST-09` | Pelaksanaan pembangunan (SPK, 0% → 50% → 100%) | Vendor |
+| 🟠 **Oranye** | Dalam pengerjaan | `ST-10` | Menunggu monitoring | Verifikator |
+| 🟠 **Oranye** | Dalam pengerjaan | `ST-11` | Perbaikan *defect* *(SLA 7 hari kerja)* | Vendor |
+| 🩷 **Pink** | Selesai dibangun, menunggu transfer | `ST-12` | Layak, menunggu PPD | Admin Wilayah |
+| 🩷 **Pink** | Selesai dibangun, menunggu transfer | `ST-13` | Proses pencairan dan serah terima | Admin Wilayah, Admin Provinsi |
+| 🟢 **Hijau** | Selesai seluruh proses | `ST-14` | Selesai, dana diterima vendor melalui SI | — |
+
+- **Penanda Merah Peta (`FR-64`)**: Unit yang melewati batas waktu SLA (`ST-02`, `ST-06`, `ST-11`) atau memiliki *defect* terbuka diberi **bingkai merah** pada pin peta.
 
 ---
 
-## 6. Checklist 21 Dokumen & 10 Kriteria Foto Rumah Layak Huni (RLH)
+## 4. Kebutuhan Dokumen, Foto RLH, & Aturan Validasi
 
-### A. 21 Dokumen Siklus Unit Rumah (Format PDF/JPG/PNG, maks 5 MB/file)
-1. **Tahap Pengajuan (9 dokumen oleh Admin Wilayah)**: Fotokopi KTP, Fotokopi KK, SKTM, Surat Keterangan Ahli Waris *(wajib bila tanah/rumah warisan)*, Surat Legalitas Tanah, Surat Rekomendasi Kelurahan, Surat Keterangan Tidak Sengketa, Pakta Integritas, Dokumentasi kondisi rumah terbaru (minimal 4 foto: depan, dalam, atap, sanitasi).
-2. **Tahap Survei & Perencanaan**: (10) Hasil survei sebelum dibedah (Admin Wilayah), (11) RAB (Vendor), (12) Desain rumah (Vendor).
-3. **Tahap Persetujuan & Pelaksanaan**: (13) BA Persetujuan Pembangunan (sistem & Admin Provinsi), (14) SPK vendor dengan mustahik (Vendor), (15) Laporan progres 0%, 50%, 100% berurutan (Vendor).
-4. **Tahap Monitoring, Serah Terima, & Pencairan**: (16) Hasil monitoring & *defect list* (Verifikator), (17) PPD (Admin Wilayah), (18) BA Serah Terima 1 unit rumah (Admin Wilayah & Vendor), (19) Bukti transfer BAZNAS ke rekening mustahik (Admin Provinsi), (20) Formulir *Standing Instruction* (SI) ditandatangani mustahik (Admin Wilayah), (21) Bukti transfer SI dari rekening mustahik ke rekening vendor (Admin Wilayah).
+### A. 21 Dokumen Siklus Unit (`PDF/JPG/PNG`, maks 5 MB/file)
+1. **Pengajuan Awal — 9 Dokumen (Admin Wilayah)**:
+   `(1)` Fotokopi KTP, `(2)` Fotokopi KK, `(3)` SKTM, `(4)` Surat Keterangan Ahli Waris *(bila tanah/rumah warisan)*, `(5)` Surat Legalitas Tanah, `(6)` Surat Rekomendasi Kelurahan, `(7)` Surat Keterangan Tidak Sengketa, `(8)` Pakta Integritas, `(9)` Dokumentasi kondisi rumah terbaru *(min. 4 foto: depan, dalam, atap, sanitasi)*.
+2. **Survei & Perencanaan**:
+   `(10)` Hasil survei sebelum dibedah (Admin Wilayah), `(11)` RAB (Vendor), `(12)` Desain rumah (Vendor).
+3. **Persetujuan & Pelaksanaan**:
+   `(13)` BA Persetujuan Pembangunan (sistem & Admin Provinsi), `(14)` SPK vendor–mustahik (Vendor), `(15)` Laporan progres 0%, 50%, 100% berurutan (Vendor).
+4. **Monitoring, Serah Terima, & Pencairan**:
+   `(16)` Hasil monitoring & *defect list* (Verifikator), `(17)` PPD (Admin Wilayah), `(18)` BA Serah Terima 1 unit (Admin Wilayah & Vendor), `(19)` Bukti transfer BAZNAS ke rekening mustahik (Admin Provinsi), `(20)` Formulir *Standing Instruction* (SI) ditandatangani mustahik (Admin Wilayah), `(21)` Bukti transfer SI ke rekening vendor (Admin Wilayah).
 
-### B. 10 Item Foto Checklist Rumah Layak Huni (Buku Saku RLH 2025)
-Setiap foto wajib memuat metadata **tanggal, jam, dan koordinat GPS** (`FR-51`, `NFR-04`):
+### B. 10 Kriteria Foto Rumah Layak Huni (Buku Saku RLH 2025)
+Setiap foto wajib memuat **tanggal, jam, dan koordinat GPS** (`FR-51`, `NFR-04`):
 1. Lokasi & lingkungan sekitar bukan lahan berisiko tinggi *(Survei)*
 2. Pondasi & sloof *(Survei, 50%, 100%)*
 3. Kolom, dinding, & ringbalok *(Survei, 50%, 100%)*
-4. Rangka & penutup atap *(Survei, 50% bila sudah dikerjakan, 100%)*
+4. Rangka & penutup atap *(Survei, 50% opsional, 100%)*
 5. Lantai *(Survei, 100%)*
 6. Instalasi listrik & air *(Survei, 100%)*
-7. Ruang dalam rumah, luas lantai $\ge 7{,}2\text{ m}^2$/orang (ideal $9\text{ m}^2$), tinggi langit-langit $\pm 2{,}8\text{ m}$ *(Survei, 100%)*
+7. Ruang dalam ($\ge 7{,}2\text{ m}^2$/orang, ideal $9\text{ m}^2$, tinggi $\pm 2{,}8\text{ m}$) *(Survei, 100%)*
 8. Sumber air minum layak *(Survei, 100%)*
-9. Akses sanitasi layak: jamban leher angsa & tangki septik *(Survei, 50% sebelum tangki septik ditutup, 100%)*
-10. Jendela & ventilasi: bukaan cahaya $\ge 10\%$, penghawaan $\ge 5\%$ luas lantai *(Survei, 100%)*
+9. Akses sanitasi layak: jamban leher angsa & tangki septik *(Survei, 50% sebelum ditutup, 100%)*
+10. Jendela & ventilasi: bukaan cahaya $\ge 10\%$, udara $\ge 5\%$ *(Survei, 100%)*
+
+### C. Aturan Validasi Penting
+- **Anti Duplikasi (`FR-08`)**: Cek NIK & No. KK terhadap seluruh data se-DKI.
+- **Batas Pagu (`FR-17`)**: Tolak RAB $>$ **Rp55.000.000**; beri peringatan bila melampaui target/alokasi wilayah (`FR-47`).
+- **Nomor Otomatis BA (`FR-19`)**: Format `Nomor/BR/Kode Wilayah/Bulan Romawi/Tahun` (contoh: `001/BR/JP/XI/2026`), reset `001` tiap tahun per wilayah (`JP`, `JU`, `JB`, `JS`, `JT`, `KS`).
+- **Syarat Pencairan (`FR-28`, `FR-32`, `FR-33`, `FR-59`)**: PPD hanya terbit bila status monitoring **Layak** (1x per unit); transfer provinsi ke mustahik dilakukan setelah PPD tanpa menunggu serah terima; sistem mencocokkan nominal **RAB = transfer mustahik = transfer SI** dan rekening tujuan vendor terverifikasi.
+- **Pelindungan Data (`NFR-03`)**: NIK, No. KK, dan nomor rekening disamarkan di daftar dan tidak tampil di popup peta publik.
 
 ---
 
-## 7. Aturan Validasi & Keamanan Kritis
+## 5. Status File di `src/` Saat Ini
 
-- **Deteksi Duplikasi**: Cek NIK & No. KK terhadap seluruh data se-DKI termasuk penerima tahun sebelumnya (`FR-08`).
-- **Validasi Pagu**: Sistem menolak RAB yang melebihi **Rp55.000.000** (`FR-17`) dan memberi peringatan bila melebihi target/alokasi wilayah (`FR-47`).
-- **Penomoran Otomatis BA Persetujuan**: `Nomor/BR/Kode Wilayah/Bulan Romawi/Tahun` (contoh: `001/BR/JP/XI/2026`; kode wilayah: `JP`, `JU`, `JB`, `JS`, `JT`, `KS`) mulai dari `001` tiap tahun per wilayah (`FR-19`).
-- **Syarat Pencairan & Pencocokan Nominal**:
-  - PPD hanya bisa dibuat jika hasil monitoring berstatus **Layak** (`FR-28`) dan hanya **1 kali** per unit (`FR-33`).
-  - Transfer provinsi ke rekening mustahik dilakukan setelah PPD dibuat **tanpa menunggu serah terima** (`FR-32`).
-  - Sistem mencocokkan nilai RAB = nominal transfer BAZNAS ke mustahik = nominal SI ke vendor, serta memastikan rekening tujuan SI sama dengan rekening vendor terverifikasi (`FR-59`).
-- **Perlindungan Data Pribadi (`NFR-03` / UU No. 27 Tahun 2022)**: NIK dan nomor rekening mustahik disamarkan sebagian di daftar dan tidak ditampilkan pada popup peta.
-- **Proteksi Matriks Hak Akses (`FR-68`, `FR-69`)**: Hak akses Super Admin pada menu Pengaturan Hak Akses dan Kelola Akun tidak dapat dihapus, dan akun Super Admin utama tidak dapat dihapus/dinonaktifkan.
+Keterangan: `✅ Sudah berjalan` · `🟨 Masih kerangka/stub` · `⬜ Belum dibuat`
+
+```text
+src/
+├── types/
+│   ├── auth.ts                     ✅ Tipe peran, sesi, dan matriks hak akses
+│   └── house.ts                    ✅ Tipe unit, dokumen, foto RLH, defect, audit trail
+├── constants/
+│   ├── accessMatrix.ts             ✅ Aturan hak akses awal 6 peran (I / S / L / -)
+│   ├── demoAccounts.ts             ✅ 6 akun uji coba sesuai BRD
+│   ├── documents.ts                ✅ Daftar 9 dokumen awal, 21 dokumen siklus, 10 kriteria RLH
+│   ├── statusFlow.ts               ✅ ST-01..ST-14, target 2026, pagu Rp55 jt, warna peta
+│   └── vendors.ts                  ✅ Daftar vendor terverifikasi untuk penugasan survei
+├── services/
+│   ├── authService.ts              ✅ Login, cek akses, timeout 30 menit, lock 5x salah
+│   ├── houseService.ts             ✅ CRUD unit lokal (localStorage), cek duplikat NIK/KK, masking
+│   └── simusService.ts             ✅ Data simulasi & pencarian mustahik SIMUS
+├── components/
+│   ├── MapComponent.tsx            ✅ Peta publik (perlu upgrade cluster, SLA, & filter lanjutan)
+│   ├── MapPopup.ts                 ✅ Popup peta publik
+│   ├── HouseDetailModal.tsx        ✅ Side-drawer ringkas + tautan Lihat Detail unit
+│   ├── AdminMapPicker.tsx          ✅ Pemilih titik koordinat admin
+│   └── houseData.ts                ✅ 60 data titik awal se-DKI Jakarta
+└── app/
+    ├── page.tsx                    ✅ Halaman Peta Sebaran publik
+    ├── login/page.tsx              ✅ Halaman Login 6 peran
+    └── admin/
+        ├── layout.tsx              ✅ Sidebar dinamis sesuai peran + topbar
+        ├── page.tsx                ✅ Dashboard ringkasan target vs realisasi
+        ├── pengajuan/
+        │   ├── page.tsx            ✅ Input/edit titik peta, Ambil Data SIMUS, & checklist 9 dokumen
+        │   └── [id]/page.tsx       ✅ Profil lengkap 1 unit rumah (21 dokumen, survei 10 foto RLH, audit trail)
+        ├── verifikasi/page.tsx     ✅ Verifikasi 9 dokumen (Sesuai / Kembalikan ST-03 / Setujui ST-04)
+        ├── rab-persetujuan/page.tsx🟨 Unggah RAB/desain, persetujuan, & BA Persetujuan Pembangunan
+        ├── pencairan/page.tsx      🟨 PPD, bukti transfer ke mustahik, BA Serah Terima, & SI
+        ├── vendor/page.tsx         🟨 Profil, PIC, legalitas vendor, & pengingat kedaluwarsa
+        ├── laporan/page.tsx        🟨 Unduhan Excel & PDF (6 jenis laporan)
+        └── pengaturan/page.tsx     🟨 Kelola akun, master data target, & checklist hak akses
+```
 
 ---
 
-## 8. Peta Jalan Implementasi Bertahap
+## 6. Urutan Pengerjaan Praktis (Dari Depan ke Belakang)
 
-1. **Fase 1 — Fondasi Data, Multi-Role Login, & Sidebar Dinamis**
-   - Membuat `types/`, `constants/` (`ST-01`..`ST-14`, 6 akun demo, matriks hak akses awal), dan `services/`.
-   - Memperbarui `/login` untuk 6 peran + penanda `"Mode Demo"`, serta menyesuaikan `AdminShell` agar menu sidebar mengikuti hak akses peran.
-2. **Fase 2 — Upgrade Peta Utama & Halaman Profil Unit (`FR-36`)**
-   - Menambahkan *marker clustering*, bingkai merah SLA/defect, dan filter lanjutan (tahun, kecamatan, kelurahan, vendor) di peta utama.
-   - Membangun `/admin/pengajuan/[id]` lengkap dengan 21 dokumen, checklist foto RLH, riwayat proses, dan *audit trail*.
-3. **Fase 3 — Pengajuan Wilayah, Verifikasi Dokumen, & Survei RLH**
-   - Melengkapi form mustahik (cek duplikat NIK/KK, 9 dokumen wajib, simpan draf, penugasan vendor terverifikasi).
-   - Mengisi `/admin/verifikasi` untuk pemeriksaan dokumen (Sesuai / Tidak Sesuai + catatan pengembalian) serta input hasil survei 10 poin RLH.
-4. **Fase 4 — Perencanaan RAB/BA, Progres 0%/50%/100%, Monitoring Defect, & Pencairan**
-   - Modul Vendor (RAB $\le$ Rp55 jt, desain, SPK, progres berurutan 0% $\rightarrow$ 50% $\rightarrow$ 100%, perbaikan defect).
-   - Modul Super Admin & Admin Provinsi (persetujuan RAB, generate nomor & PDF BA Persetujuan, bukti transfer ke mustahik).
-   - Modul Verifikator (monitoring lapangan & *defect list*) dan Admin Wilayah (PPD, BA Serah Terima, formulir & bukti SI).
-5. **Fase 5 — Pengaturan Super Admin, Notifikasi (`N1`–`N17`), & Laporan Excel/PDF**
-   - Halaman Kelola Akun, Master Data & Target Wilayah, Matriks Checklist Hak Akses, lonceng notifikasi, dan export 6 laporan.
+Agar alur aplikasi langsung menyambung setiap kali satu tahap selesai, pengerjaan dibagi menjadi **4 tahap praktis**:
+
+1. **Tahap 1 — Fondasi, Login, & Peta Awal** *(✅ Selesai)*
+   - Struktur `types/`, `constants/`, `services/`, halaman `/login` 6 peran, sidebar dinamis `/admin/layout.tsx`, dashboard ringkas `/admin`, serta input titik peta & **Ambil Data SIMUS** di `/admin/pengajuan`.
+2. **Tahap 2 — Gerbang Depan: 9 Dokumen, Verifikasi, Survei RLH, & Detail Unit** *(✅ Selesai — `ST-01` s.d. `ST-04`)*
+   - `/admin/pengajuan`: checklist & unggah **9 dokumen wajib**, simpan draf (`ST-01`) vs ajukan (`ST-02`), serta tombol Detail unit.
+   - `/admin/verifikasi`: pemeriksaan 9 dokumen oleh Verifikator (`Sesuai` → `ST-04` atau `Kembalikan` → `ST-03` dengan catatan).
+   - `/admin/pengajuan/[id]`: profil lengkap 1 unit (identitas tersamar `NFR-03`, status 21 dokumen, form penugasan vendor + **Survei 10 foto RLH** (`ST-04` → `ST-05`), *defect list*, dan *audit trail*).
+3. **Tahap 3 — Pembangunan, Monitoring, & Pencairan Dana** *(⬅️ Posisi Saat Ini — `ST-05` s.d. `ST-14`)*
+   - Isi `/admin/rab-persetujuan`: unggah RAB ($\le$ Rp55 jt) & desain oleh Vendor (`ST-05`–`ST-06`), persetujuan/revisi Super Admin (`ST-07`), serta penerbitan nomor otomatis & PDF BA Persetujuan (`ST-08`).
+   - Modul pelaksanaan & monitoring: unggah SPK, laporan progres berurutan **0% → 50% → 100%** (`ST-09`), monitoring Verifikator & perbaikan *defect list* (`ST-10`–`ST-11`).
+   - Isi `/admin/pencairan`: buat PPD (`ST-12`), unggah bukti transfer BAZNAS ke mustahik, BA Serah Terima, formulir & bukti transfer SI ke vendor dengan pencocokan nominal otomatis (`ST-13`–`ST-14`).
+4. **Tahap 4 — Poles Peta Utama, Vendor, Notifikasi, & Laporan**
+   - Upgrade `/` & `MapComponent.tsx`: *marker clustering*, bingkai merah lewat SLA/*defect*, ikon & label sesuai BRD, serta filter **Tahun Anggaran, Kecamatan, Kelurahan, & Vendor**.
+   - Isi `/admin/vendor`, `/admin/pengaturan` (akun, master data, target wilayah, matriks checklist hak akses), `/admin/laporan` (ekspor Excel/PDF 6 laporan), dan lonceng notifikasi (`N1`–`N17`).

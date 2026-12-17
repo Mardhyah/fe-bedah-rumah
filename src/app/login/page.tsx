@@ -2,18 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Eye, EyeOff, AlertCircle } from "lucide-react";
-import { DEMO_ACCOUNTS } from "@/constants/demoAccounts";
 import {
-  clearLoginLock,
   getAuthSession,
   loginWithCredentials,
 } from "@/services/authService";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -24,9 +20,9 @@ export default function LoginPage() {
   useEffect(() => {
     const session = getAuthSession();
     if (session) {
-      router.replace("/admin");
+      window.location.replace("/admin");
     }
-  }, [router]);
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,175 +35,172 @@ export default function LoginPage() {
 
     setLoading(true);
 
-    setTimeout(() => {
+    try {
       const result = loginWithCredentials(username, password);
       if (result.ok) {
-        router.push("/admin");
-      } else {
-        setError(result.message);
-        setLoading(false);
+        window.location.assign("/admin");
+        return;
       }
-    }, 180);
-  };
-
-  const handleFillDemo = (demoUsername: string, demoPassword: string) => {
-    clearLoginLock();
-    setError("");
-    setUsername(demoUsername);
-    setPassword(demoPassword);
+      setError(result.message);
+      setLoading(false);
+    } catch {
+      setError("Terjadi kendala saat memproses login. Silakan coba lagi.");
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#f8fafc] flex flex-col font-sans text-slate-800">
-      {/* NAVBAR */}
-      <header className="h-16 bg-white border-b border-[#618764]/20 px-6 flex items-center justify-between z-30 shadow-xs shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="relative h-11 w-36 flex items-center">
+    <div className="min-h-screen w-full bg-slate-100 flex items-center justify-center p-4 sm:p-8 font-sans text-slate-800">
+      <div className="w-full max-w-[1160px] bg-white rounded-[32px] border border-slate-200/80 shadow-sm p-4 sm:p-7 grid grid-cols-1 md:grid-cols-12 gap-7 items-stretch">
+        <div className="relative md:col-span-6 min-h-[360px] sm:min-h-[580px] bg-[#48694D] text-white rounded-[26px] p-8 sm:p-11 flex flex-col justify-between gap-6 overflow-hidden">
+          <div className="absolute inset-0 pointer-events-none">
             <Image
-              src="/logo-baznasdki.png"
-              alt="Logo BAZNAS DKI Jakarta"
+              src="/assets/login-bedah-rumah.jpg"
+              alt="Program Bedah Rumah Dhuafa BAZNAS DKI Jakarta"
               fill
-              sizes="144px"
-              className="object-contain object-left"
+              sizes="(max-width: 768px) 100vw, 500px"
+              className="object-cover object-[50%_20%] opacity-40 blur-[2px] saturate-50 scale-105"
               priority
             />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#48694D] via-[#48694D]/65 to-[#2D4531]/85" />
           </div>
-          <div className="h-7 w-[1.5px] bg-[#618764]/30 mx-1 hidden sm:block" />
-          <div className="hidden sm:flex flex-col">
-            <span className="text-xs font-bold text-[#273338] tracking-tight">
-              Sistem Informasi Bedah Rumah
-            </span>
-            <span className="text-[10px] text-[#618764] font-medium">
-              Provinsi DKI Jakarta
-            </span>
+
+          <div className="relative z-10 space-y-3.5">
+            <h1 className="text-2xl sm:text-[36px] font-extrabold leading-[1.16] tracking-tight">
+              Kelola program
+              <br />
+              bedah rumah
+              <br />
+              <span className="relative inline-block">
+                lebih terarah.
+                <svg
+                  viewBox="0 0 180 12"
+                  className="w-full h-2.5 mt-1 text-[#9CB080]"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 8.5C52 2.5 124 2 177 7"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
+            </h1>
+
+            <p className="text-sm sm:text-[15px] text-emerald-50/90 leading-relaxed max-w-[400px]">
+              Pendataan titik rumah layak huni, verifikasi dokumen, dan pantauan progres bantuan wilayah DKI Jakarta.
+            </p>
+          </div>
+
+          <div className="relative z-10 pt-4">
+            <p className="text-xs font-medium text-emerald-100/85">
+              BAZNAS (BAZIS) Provinsi DKI Jakarta
+            </p>
           </div>
         </div>
 
-        <Link
-          href="/"
-          className="text-xs font-semibold text-[#273338] hover:text-[#2B5748] px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 transition"
-        >
-          Peta Sebaran
-        </Link>
-      </header>
-
-      {/* FORM LOGIN */}
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
-        <div className="w-full max-w-[1000px] min-h-[560px] bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-2">
-          {/* KIRI: INPUT LOGIN */}
-          <div className="p-8 sm:p-12 flex flex-col items-center justify-center text-center">
-            <div className="w-full max-w-[350px] flex flex-col items-center">
-              <h1 className="text-2xl font-bold text-[#273338]">
-                Login Admin
-              </h1>
-              <p className="text-[13px] text-slate-500 mt-1.5 mb-6">
-                Masuk menggunakan akun peran Anda
-              </p>
-
-              {error && (
-                <div className="w-full mb-3.5 flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 text-xs px-3.5 py-2.5 rounded-lg text-left">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{error}</span>
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit} className="w-full space-y-3.5">
-                <input
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Username atau email"
-                  className="w-full bg-slate-100 border border-slate-200/80 focus:border-[#4F7768] focus:bg-white rounded-lg px-4 py-3 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none transition"
-                  autoFocus
+        <div className="md:col-span-6 px-4 sm:px-10 py-6 sm:py-8 flex flex-col justify-center">
+          <div className="w-full max-w-[420px] mx-auto">
+            <div className="flex items-center justify-center gap-2.5 mb-5">
+              <div className="relative w-9 h-9 rounded-full bg-slate-50 border border-slate-200 overflow-hidden p-1 shrink-0">
+                <Image
+                  src="/logo-baznasdki.png"
+                  alt="Logo BAZNAS DKI Jakarta"
+                  fill
+                  sizes="36px"
+                  className="object-contain p-0.5"
+                  priority
                 />
-
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Password"
-                    className="w-full bg-slate-100 border border-slate-200/80 focus:border-[#4F7768] focus:bg-white rounded-lg pl-4 pr-10 py-3 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none transition"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 cursor-pointer"
-                    title={showPassword ? "Sembunyikan" : "Tampilkan"}
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
+              </div>
+              <div className="text-left">
+                <div className="text-xs font-bold text-[#273338] leading-tight">
+                  SI Bedah Rumah
                 </div>
-
-                <div className="pt-0.5 pb-1">
-                  <button
-                    type="button"
-                    onClick={() => setForgotInfo(!forgotInfo)}
-                    className="text-xs text-slate-500 hover:text-slate-800 transition cursor-pointer"
-                  >
-                    Lupa password?
-                  </button>
-                  {forgotInfo && (
-                    <p className="text-[11.5px] text-slate-600 bg-slate-100 rounded-lg px-3 py-2 mt-2">
-                      Hubungi Super Admin atau admin sistem BAZNAS DKI Jakarta untuk reset password.
-                    </p>
-                  )}
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full bg-[#4F7768] hover:bg-[#416457] disabled:opacity-60 text-white font-bold text-[13px] py-3 rounded-lg transition cursor-pointer"
-                >
-                  {loading ? "Memproses..." : "Masuk"}
-                </button>
-              </form>
-
-              {/* Pilihan Cepat Akun Demo UAT (FR-70) */}
-              <div className="w-full mt-5 pt-4 border-t border-slate-100 text-left">
-                <div className="text-[11px] font-semibold text-slate-500 mb-2">
-                  Isi cepat akun demo (UAT):
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {DEMO_ACCOUNTS.map((acc) => (
-                    <button
-                      key={acc.username}
-                      type="button"
-                      onClick={() => handleFillDemo(acc.username, acc.password)}
-                      className={`text-[10.5px] font-semibold px-2.5 py-1 rounded-md border transition cursor-pointer ${
-                        username.toLowerCase() === acc.username
-                          ? "bg-[#4F7768] text-white border-[#4F7768]"
-                          : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
-                      }`}
-                      title={acc.ringkasanAkses}
-                    >
-                      {acc.roleLabel}
-                    </button>
-                  ))}
+                <div className="text-xs font-medium text-[#48694D]">
+                  BAZNAS (BAZIS) DKI Jakarta
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* KANAN: PANEL LENGKUNG #4F7768 */}
-          <div className="bg-[#4F7768] text-white p-10 sm:p-14 flex flex-col items-center justify-center text-center rounded-t-[28px] md:rounded-t-none md:rounded-l-[64px]">
-            <h2 className="text-2xl font-bold text-white">
-              Bedah Rumah BAZNAS DKI
-            </h2>
+            <div className="text-center mb-6">
+              <h2 className="text-2xl font-extrabold text-[#273338]">
+                Selamat Datang
+              </h2>
+              <p className="text-xs text-slate-500 mt-1">
+                Silakan masuk menggunakan akun pengelola Anda
+              </p>
+            </div>
 
-            <p className="text-[13.5px] leading-relaxed text-white/90 max-w-[300px] mt-3 mb-7">
-              Pendataan titik lokasi rumah mustahik dan progres bantuan di wilayah DKI Jakarta.
+            {error && (
+              <div className="mb-4 flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 text-xs px-3.5 py-2.5 rounded-xl">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-3.5">
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Username atau email"
+                className="w-full bg-slate-100/90 border border-slate-200/70 focus:border-[#48694D] focus:bg-white rounded-xl px-4 py-3.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition"
+                autoFocus
+              />
+
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Password"
+                  className="w-full bg-slate-100/90 border border-slate-200/70 focus:border-[#48694D] focus:bg-white rounded-xl pl-4 pr-11 py-3.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3.5 top-4 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  title={showPassword ? "Sembunyikan" : "Tampilkan"}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+
+              <div className="flex flex-col items-end">
+                <button
+                  type="button"
+                  onClick={() => setForgotInfo(!forgotInfo)}
+                  className="text-xs text-slate-500 hover:text-[#48694D] transition cursor-pointer"
+                >
+                  Lupa password?
+                </button>
+                {forgotInfo && (
+                  <p className="w-full text-xs text-slate-600 bg-slate-100 rounded-xl px-3.5 py-2.5 mt-2 text-left">
+                    Hubungi Super Admin atau admin sistem BAZNAS DKI Jakarta untuk reset password.
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-[#48694D] hover:bg-[#3B573F] disabled:opacity-60 text-white font-bold text-sm py-3.5 rounded-xl shadow-xs transition cursor-pointer mt-1"
+              >
+                {loading ? "Memproses..." : "Masuk"}
+              </button>
+            </form>
+
+            <p className="text-center text-xs text-slate-500 mt-6">
+              Ingin memantau sebaran unit?{" "}
+              <Link href="/" className="font-bold text-[#48694D] hover:underline">
+                Lihat Peta Publik
+              </Link>
             </p>
-
-            <Link
-              href="/"
-              className="border border-white hover:bg-white hover:text-[#4F7768] text-white font-bold text-[13px] px-8 py-2.5 rounded-lg transition"
-            >
-              Lihat Peta
-            </Link>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

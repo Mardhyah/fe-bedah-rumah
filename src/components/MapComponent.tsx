@@ -16,7 +16,6 @@ export interface ProgramItem {
   biaya: number;
 }
 
-// Koordinat tengah dan level zoom untuk setiap wilayah
 export const WILAYAH_COORDINATES: Record<string, { center: [number, number]; zoom: number }> = {
   Semua: { center: [-6.215, 106.845], zoom: 12 },
   "Jakarta Pusat": { center: [-6.186, 106.834], zoom: 13 },
@@ -27,36 +26,29 @@ export const WILAYAH_COORDINATES: Record<string, { center: [number, number]; zoo
   "Kepulauan Seribu": { center: [-5.612, 106.560], zoom: 11 },
 };
 
-//  menghubungkan nama kecamatan dari file GeoJSON (feature.properties.name)
 export const KECAMATAN_TO_WILAYAH: Record<string, string> = {
-  // Jakarta Pusat
   GAMBIR: "Jakarta Pusat", "SAWAH BESAR": "Jakarta Pusat", KEMAYORAN: "Jakarta Pusat",
   SENEN: "Jakarta Pusat", "CEMPAKA PUTIH": "Jakarta Pusat", MENTENG: "Jakarta Pusat",
   "TANAH ABANG": "Jakarta Pusat", "JOHAR BARU": "Jakarta Pusat",
 
-  // Jakarta Utara
   PENJARINGAN: "Jakarta Utara", "TANJUNG PRIOK": "Jakarta Utara", KOJA: "Jakarta Utara",
   CILINCING: "Jakarta Utara", PADEMANGAN: "Jakarta Utara", "KELAPA GADING": "Jakarta Utara",
 
-  // Jakarta Barat
   CENGKARENG: "Jakarta Barat", "GROGOL PETAMBURAN": "Jakarta Barat", "TAMAN SARI": "Jakarta Barat",
   TAMBORA: "Jakarta Barat", "KEBON JERUK": "Jakarta Barat", KALIDERES: "Jakarta Barat",
   PALMERAH: "Jakarta Barat", KEMBANGAN: "Jakarta Barat",
 
-  // Jakarta Selatan
   TEBET: "Jakarta Selatan", SETIABUDI: "Jakarta Selatan", "MAMPANG PRAPATAN": "Jakarta Selatan",
   "PASAR MINGGU": "Jakarta Selatan", "KEBAYORAN LAMA": "Jakarta Selatan", CILANDAK: "Jakarta Selatan",
   "KEBAYORAN BARU": "Jakarta Selatan", PANCORAN: "Jakarta Selatan", JAGAKARSA: "Jakarta Selatan",
   PESANGGRAHAN: "Jakarta Selatan",
 
-  // Jakarta Timur
   MATRAMAN: "Jakarta Timur", PULOGADUNG: "Jakarta Timur", JATINEGARA: "Jakarta Timur",
   "KRAMAT JATI": "Jakarta Timur", "PASAR REBO": "Jakarta Timur", CAKUNG: "Jakarta Timur",
   "DUREN SAWIT": "Jakarta Timur", MAKASAR: "Jakarta Timur", CIRACAS: "Jakarta Timur",
   CIPAYUNG: "Jakarta Timur",
 };
 
-// Pilihan warna garis dan arsir untuk setiap wilayah
 export const WILAYAH_COLORS: Record<string, { stroke: string; fill: string }> = {
   "Jakarta Pusat": { stroke: "#d97706", fill: "#f59e0b" },
   "Jakarta Utara": { stroke: "#0284c7", fill: "#38bdf8" },
@@ -66,7 +58,6 @@ export const WILAYAH_COLORS: Record<string, { stroke: string; fill: string }> = 
   "Kepulauan Seribu": { stroke: "#0d9488", fill: "#14b8a6" },
 };
 
-// Konfigurasi warna latar dan ikon pin berdasarkan status pekerjaan
 const PIN_CONFIG = {
   Pengajuan: {
     bg: "#2563eb",
@@ -86,7 +77,6 @@ const PIN_CONFIG = {
   },
 };
 
-// Membuat tampilan visual pin marker di peta
 const createCustomPinIcon = (status: ProgramItem["status"]) => {
   const { bg, svg } = PIN_CONFIG[status];
   return L.divIcon({
@@ -119,22 +109,16 @@ export default function MapComponent({
   selectedWilayah = "Semua",
   onSelectWilayah,
 }: MapProps) {
-  // Referensi elemen DOM dan instance Leaflet
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const geoJsonLayerRef = useRef<L.GeoJSON | null>(null);
   const isInitialLoadedRef = useRef(false);
 
-  // Status tampilan peta: standar (jalan) atau satelit
   const [basemapMode, setBasemapMode] = useState<"standard" | "satellite">("standard");
   const standardLayerRef = useRef<L.TileLayer | null>(null);
   const satelliteLayerRef = useRef<L.TileLayer | null>(null);
 
-  // Mengatur warna dan ketebalan arsir batas kecamatan:
-  // 1. Membaca nama kecamatan dari file GeoJSON (feature.properties.name)
-  // 2. Mencari nama kota di kamus KECAMATAN_TO_WILAYAH (misal: "KALIDERES" -> "Jakarta Barat")
-  // 3. Jika cocok dengan wilayah yang dipilih, warnanya ditebalkan; jika tidak, dibuat pudar
   const getFeatureStyle = (feature: any, currentWilayah: string): L.PathOptions => {
     const name = feature.properties.name.toUpperCase();
     const wilayah = KECAMATAN_TO_WILAYAH[name];
@@ -142,7 +126,6 @@ export default function MapComponent({
 
     const isMatch = currentWilayah === "Semua" || currentWilayah === wilayah;
 
-    // Tampilan awal saat semua wilayah dipilih
     if (currentWilayah === "Semua") {
       return {
         color: color.stroke,
@@ -154,7 +137,6 @@ export default function MapComponent({
       };
     }
 
-    // Tampilan saat wilayah ini cocok dengan yang dipilih (tebal & terang) vs wilayah lain (pudar)
     return {
       color: color.stroke,
       weight: isMatch ? 3.0 : 1.0,
@@ -165,7 +147,6 @@ export default function MapComponent({
     };
   };
 
-  // Inisialisasi peta Leaflet saat komponen pertama kali dimuat
   useEffect(() => {
     if (!containerRef.current) return;
 
@@ -181,17 +162,14 @@ export default function MapComponent({
     });
     mapRef.current = map;
 
-    // Tombol zoom di kanan bawah
     L.control.zoom({ position: "bottomright" }).addTo(map);
 
-    // Layer peta Google Maps standar
     const standardLayer = L.tileLayer(
       "https://mt{s}.google.com/vt/lyrs=m&hl=id&gl=id&x={x}&y={y}&z={z}",
       { subdomains: ["0", "1", "2", "3"], maxZoom: 20, attribution: "&copy; Google Maps" }
     );
     standardLayerRef.current = standardLayer;
 
-    // Layer citra satelit Google Maps
     const satelliteLayer = L.tileLayer(
       "https://mt{s}.google.com/vt/lyrs=y&hl=id&gl=id&x={x}&y={y}&z={z}",
       { subdomains: ["0", "1", "2", "3"], maxZoom: 20, attribution: "&copy; Google Maps Satelit" }
@@ -200,28 +178,22 @@ export default function MapComponent({
 
     standardLayer.addTo(map);
 
-    // Wadah layer untuk menampung seluruh pin marker rumah
     const markersLayer = L.layerGroup().addTo(map);
     markersLayerRef.current = markersLayer;
 
-    // Memuat file GeoJSON 
     let isMounted = true;
     fetch("/jakarta-kecamatan.geojson")
       .then((res) => res.json())
       .then((geoData) => {
         if (!isMounted || !mapRef.current) return;
 
-        // 42 potongan kecamatan ke map
         const geoJsonLayer = L.geoJSON(geoData, {
           style: (feature) => getFeatureStyle(feature, selectedWilayah),
           onEachFeature: (feature, layer) => {
-            // 'layer' = Gambar fisik area di layar yang bisa disentuh mouse
-            // 'feature.properties.name' = Membaca nama kecamatan dari file GeoJSON (misal: "KALIDERES")
             const name = feature.properties.name;
             const wilayah = KECAMATAN_TO_WILAYAH[name.toUpperCase()];
             const color = WILAYAH_COLORS[wilayah];
 
-            // Info tooltip saat kursor mouse diarahkan ke kecamatan
             layer.bindTooltip(
               `<div style="font-size: 11px;">
                 <div style="font-weight: 700;">Kec. ${name}</div>
@@ -230,9 +202,8 @@ export default function MapComponent({
               { sticky: true, direction: "top", opacity: 0.95 }
             );
 
-            // Interaksi saat kursor menyentuh atau mengklik gambar fisik kecamatan
             layer.on({
-              click: () => onSelectWilayah?.(wilayah), // Mengirim kota hasil pencocokan (misal: "Jakarta Barat")
+              click: () => onSelectWilayah?.(wilayah),
               mouseover: (e) => e.target.setStyle({ fillOpacity: 0.38, weight: 2.8 }),
               mouseout: (e) => geoJsonLayerRef.current?.resetStyle(e.target),
             });
@@ -243,7 +214,6 @@ export default function MapComponent({
       })
       .catch((err) => console.warn("Gagal memuat batas kecamatan:", err));
 
-    // Menyesuaikan ukuran kanvas peta setelah elemen siap
     const t1 = setTimeout(() => map.invalidateSize(), 150);
     const t2 = setTimeout(() => map.invalidateSize(), 500);
 
@@ -258,7 +228,6 @@ export default function MapComponent({
     };
   }, []);
 
-  // Mengganti layer antara peta standar dan satelit
   useEffect(() => {
     if (!mapRef.current || !standardLayerRef.current || !satelliteLayerRef.current) return;
 
@@ -271,7 +240,6 @@ export default function MapComponent({
     }
   }, [basemapMode]);
 
-  // Memperbarui pin marker ketika data daftar rumah berubah
   useEffect(() => {
     if (!markersLayerRef.current) return;
     markersLayerRef.current.clearLayers();
@@ -281,14 +249,12 @@ export default function MapComponent({
         icon: createCustomPinIcon(item.status),
       });
 
-      // Zoom masuk  saat pin diklik
       marker.on("click", () => {
         mapRef.current?.flyTo([item.lat, item.lng], 19, {
           duration: 1.2,
           easeLinearity: 0.25,
         });
       });
-      // Auto-zoom saat pin diklik 
       marker.on("click", () => {
         mapRef.current?.flyTo([item.lat, item.lng], 19, {
           duration: 1.2,
@@ -304,18 +270,15 @@ export default function MapComponent({
     });
   }, [items]);
 
-  // Memperbarui warna arsir poligon ketika filter wilayah berubah
   useEffect(() => {
     if (!geoJsonLayerRef.current) return;
     geoJsonLayerRef.current.setStyle((feature) => getFeatureStyle(feature, selectedWilayah));
   }, [selectedWilayah]);
 
-  // Animasi kamera meluncur (flyTo) menuju wilayah yang dipilih
   useEffect(() => {
     if (!mapRef.current) return;
     const target = WILAYAH_COORDINATES[selectedWilayah] || WILAYAH_COORDINATES["Semua"];
 
-    // Lewati animasi saat halaman baru dibuka
     if (!isInitialLoadedRef.current) {
       isInitialLoadedRef.current = true;
       if (selectedWilayah === "Semua") return;
@@ -327,7 +290,6 @@ export default function MapComponent({
     });
   }, [selectedWilayah]);
 
-  // Listener tombol refresh untuk mengembalikan peta ke posisi awal DKI Jakarta
   useEffect(() => {
     const handleReset = () => {
       if (!mapRef.current) return;
@@ -343,7 +305,6 @@ export default function MapComponent({
 
   return (
     <div className="relative w-full h-full">
-      {/* Kanvas utama peta Leaflet */}
       <div
         ref={containerRef}
         style={{
@@ -357,11 +318,9 @@ export default function MapComponent({
         }}
       />
 
-      {/* Kontrol di sudut kiri bawah */}
       <div className="absolute bottom-4 left-4 z-[400] flex flex-col gap-2">
-        {/* Kotak legenda warna wilayah */}
-        <div className="bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-xl p-2.5 shadow-md flex flex-col gap-1.5 text-[10.5px]">
-          <span className="font-bold text-slate-700 text-[10px] uppercase tracking-wider">
+        <div className="bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-xl p-2.5 shadow-md flex flex-col gap-1.5 text-xs">
+          <span className="font-bold text-slate-700 text-xs uppercase tracking-wider">
             Wilayah Administrasi
           </span>
           <div className="grid grid-cols-2 gap-x-3 gap-y-1">
@@ -395,7 +354,6 @@ export default function MapComponent({
           </div>
         </div>
 
-        {/* Tombol pengalih peta standar atau satelit */}
         <div className="bg-white/95 backdrop-blur-sm border border-slate-200/90 rounded-xl p-1 shadow-md flex items-center gap-1 text-xs font-bold text-slate-700 w-fit">
           <button
             onClick={() => setBasemapMode("standard")}

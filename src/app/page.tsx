@@ -29,7 +29,6 @@ import { ProgramItem } from "@/components/MapComponent";
 import HouseDetailModal from "@/components/HouseDetailModal";
 import { INITIAL_UNITS, loadUnits, toProgramItem } from "@/services/houseService";
 
-// Dynamic import Leaflet tanpa SSR
 const MapView = dynamic(() => import("@/components/MapComponent"), {
   ssr: false,
   loading: () => (
@@ -47,10 +46,8 @@ export default function HomePage() {
   const [selectedStatus, setSelectedStatus] = useState<string>("Semua");
   const [selectedKategori, setSelectedKategori] = useState<string>("Semua");
 
-  // Toggle Panel Statistik (Floating Card Kanan)
   const [showStatistik, setShowStatistik] = useState<boolean>(true);
 
-  // Modal Detail Berita Acara & Foto Rumah
   const [activeModalHouse, setActiveModalHouse] = useState<ProgramItem | null>(null);
 
   useEffect(() => {
@@ -67,7 +64,6 @@ export default function HomePage() {
     return () => window.removeEventListener("openDetailModal", handler);
   }, [houses]);
 
-  // Fungsi refresh peta & reset semua filter tanpa perlu reload (F5)
   const handleRefresh = () => {
     setHouses(loadUnits().map(toProgramItem));
     setSelectedWilayah("Semua");
@@ -85,13 +81,11 @@ export default function HomePage() {
     });
   }, [houses, selectedWilayah, selectedStatus]);
 
-  // Hitung jumlah masing-masing status
   const countPengajuan = filteredData.filter((d) => d.status === "Pengajuan").length;
   const countPengerjaan = filteredData.filter((d) => d.status === "Pengerjaan").length;
   const countTerbangun = filteredData.filter((d) => d.status === "Rumah Terbangun").length;
   const countDibayarkan = filteredData.filter((d) => d.status === "Dibayarkan").length;
 
-  // Breakdown per wilayah untuk panel kanan
   const wilayahStats = useMemo(() => {
     const listWilayah = [
       "Jakarta Pusat",
@@ -122,7 +116,6 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col h-screen w-screen bg-[#f8fafc] overflow-hidden font-sans select-none text-slate-800">
-      {/* 1. TOP NAVBAR */}
       <header className="h-16 bg-white border-b border-[#618764]/20 px-6 flex items-center justify-between z-30 shadow-xs shrink-0">
         <div className="flex items-center gap-3">
           <div className="relative h-11 w-36 flex items-center">
@@ -140,13 +133,12 @@ export default function HomePage() {
             <span className="text-xs font-bold text-[#273338] tracking-tight">
               Sistem Informasi Bedah Rumah
             </span>
-            <span className="text-[10px] text-[#618764] font-medium">
+            <span className="text-xs text-[#618764] font-medium">
               Provinsi DKI Jakarta
             </span>
           </div>
         </div>
 
-        {/* Menu Navigasi Tengah & Toggle Statistik */}
         <div className="flex items-center gap-4">
           <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-[#273338]">
             <button className="flex items-center gap-1 hover:text-[#2B5748] transition">
@@ -162,16 +154,6 @@ export default function HomePage() {
           </nav>
 
           <div className="flex items-center gap-2.5">
-            {/* <button
-              onClick={() => setShowStatistik(!showStatistik)}
-              className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg border transition cursor-pointer ${showStatistik
-                ? "bg-[#2B5748] text-white border-[#2B5748] shadow-xs"
-                : "bg-white text-[#2B5748] border-[#618764]/40 hover:bg-slate-50"
-                }`}
-            >
-              <BarChart3 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Statistik Wilayah</span>
-            </button> */}
 
             <Link
               href="/login"
@@ -184,7 +166,6 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* 2. SUB-BAR: JUDUL & TANGGAL */}
       <div className="h-11 bg-[#9CB080]/15 border-b border-[#618764]/30 px-6 flex items-center justify-between z-20 shrink-0">
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-bold text-[#273338]">
@@ -200,11 +181,8 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* 3. AREA UTAMA: SIDEBAR KIRI + MAP CONTAINER DENGAN STATISTIK WILAYAH DI KANAN */}
       <div className="flex-1 flex overflow-hidden p-4 gap-4 relative">
-        {/* SIDEBAR FILTER & STATUS KETERANGAN UNIT (KIRI) */}
-        <aside className="w-72 bg-white rounded-xl border border-slate-200 p-4 flex flex-col gap-4 shadow-xs shrink-0 z-20 overflow-y-auto no-scrollbar">
-          {/* Filter 1: SKPD / Wilayah */}
+        <aside className="w-80 bg-white rounded-xl border border-slate-200 p-4 flex flex-col gap-4 shadow-xs shrink-0 z-20 overflow-y-auto no-scrollbar">
           <div className="space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-[#273338]">
               <MapPin className="w-3.5 h-3.5 text-[#618764]" />
@@ -228,7 +206,6 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Filter 2: Status Pelaksanaan */}
           <div className="space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-[#273338]">
               <ShieldCheck className="w-3.5 h-3.5 text-[#618764]" />
@@ -250,20 +227,18 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Card Status Keterangan Unit (Sesuai Gambar 2) */}
           <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[#273338] flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-[#618764]" />
                 Status Unit
               </span>
-              <span className="text-[10px] font-bold text-[#2B5748] bg-[#9CB080]/20 px-2 py-0.5 rounded-full">
+              <span className="text-xs font-bold text-[#2B5748] bg-[#9CB080]/20 px-2 py-0.5 rounded-full">
                 {filteredData.length} Rumah
               </span>
             </div>
 
             <div className="flex flex-col gap-1.5 text-xs font-semibold">
-              {/* Pengajuan */}
               <button
                 onClick={() => setSelectedStatus(selectedStatus === "Pengajuan" ? "Semua" : "Pengajuan")}
                 className={`flex items-center justify-between p-2 rounded-lg border transition ${selectedStatus === "Pengajuan"
@@ -280,7 +255,6 @@ export default function HomePage() {
                 <span className="font-bold">{countPengajuan}</span>
               </button>
 
-              {/* Pengerjaan */}
               <button
                 onClick={() => setSelectedStatus(selectedStatus === "Pengerjaan" ? "Semua" : "Pengerjaan")}
                 className={`flex items-center justify-between p-2 rounded-lg border transition ${selectedStatus === "Pengerjaan"
@@ -297,7 +271,6 @@ export default function HomePage() {
                 <span className="font-bold">{countPengerjaan}</span>
               </button>
 
-              {/* Rumah Terbangun */}
               <button
                 onClick={() =>
                   setSelectedStatus(selectedStatus === "Rumah Terbangun" ? "Semua" : "Rumah Terbangun")
@@ -316,7 +289,6 @@ export default function HomePage() {
                 <span className="font-bold">{countTerbangun}</span>
               </button>
 
-              {/* Dibayarkan */}
               <button
                 onClick={() => setSelectedStatus(selectedStatus === "Dibayarkan" ? "Semua" : "Dibayarkan")}
                 className={`flex items-center justify-between p-2 rounded-lg border transition ${selectedStatus === "Dibayarkan"
@@ -335,8 +307,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Catatan Kaki Bawah */}
-          <div className="mt-auto pt-3 border-t border-slate-100 text-[10px] text-slate-400 leading-relaxed">
+          <div className="mt-auto pt-3 border-t border-slate-100 text-xs text-slate-400 leading-relaxed">
             <p className="flex items-start gap-1">
               <span className="text-[#2B5748] font-bold">*</span>
               Titik sebaran rumah mustahik bersumber dari data verifikasi lapangan BAZNAS (BAZIS) DKI Jakarta.
@@ -344,9 +315,7 @@ export default function HomePage() {
           </div>
         </aside>
 
-        {/* AREA PETA KANAN (DENGAN FLOATING STATISTIK WILAYAH) */}
         <main className="flex-1 h-full rounded-2xl border border-slate-200 overflow-hidden relative shadow-xs bg-slate-100 flex flex-col">
-          {/* BADGE TOTAL LAPORAN & TOMBOL REFRESH DI TENGAH ATAS */}
           <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
             <div className="bg-white/95 backdrop-blur-sm border border-[#9CB080] px-4 py-1.5 rounded-full shadow-md flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#2B5748] animate-ping" />
@@ -365,16 +334,14 @@ export default function HomePage() {
             </button>
           </div>
 
-          {/* PANEL KANAN: MODEL TABEL REKAP 4 STATUS PROGRES LENGKAP - COMPACT W-80 */}
           {showStatistik && (
             <aside className="absolute top-4 right-4 z-20 w-80 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl p-3.5 shadow-xl text-slate-800 flex flex-col animate-in fade-in slide-in-from-right duration-200">
-              {/* Header */}
               <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-2">
                 <div>
                   <h3 className="text-xs font-bold text-slate-900 tracking-tight">
                     Rekapitulasi Wilayah
                   </h3>
-                  <p className="text-[10px] text-slate-400">Sebaran 6 Kota/Kabupaten</p>
+                  <p className="text-xs text-slate-400">Sebaran 6 Kota/Kabupaten</p>
                 </div>
                 <button
                   onClick={() => setShowStatistik(false)}
@@ -385,10 +352,9 @@ export default function HomePage() {
                 </button>
               </div>
 
-              {/* Tabel Rekap 4 Status Progres Ringkas */}
-              <table className="w-full text-left text-[11px] border-collapse">
+              <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-400 font-semibold bg-slate-50/50 text-[10px]">
+                  <tr className="border-b border-slate-200 text-slate-400 font-semibold bg-slate-50/50 text-xs">
                     <th className="py-1 px-1">Wilayah</th>
                     <th className="py-1 px-1 text-center text-blue-700" title="Pengajuan">Usul</th>
                     <th className="py-1 px-1 text-center text-orange-700" title="Pengerjaan">Kerja</th>
@@ -397,7 +363,7 @@ export default function HomePage() {
                     <th className="py-1 px-1 text-right">Total</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-[10.5px]">
+                <tbody className="divide-y divide-slate-100 text-xs">
                   {wilayahStats.map((w) => {
                     const isSelected = selectedWilayah === w.nama;
                     const dotColor =
@@ -434,22 +400,22 @@ export default function HomePage() {
                           <span>{w.nama}</span>
                         </td>
                         <td className="py-1.5 px-0.5 text-center">
-                          <span className="text-blue-700 font-bold bg-blue-50/90 px-1 py-0.5 rounded text-[10px]">
+                          <span className="text-blue-700 font-bold bg-blue-50/90 px-1 py-0.5 rounded text-xs">
                             {w.pengajuan}
                           </span>
                         </td>
                         <td className="py-1.5 px-0.5 text-center">
-                          <span className="text-orange-700 font-bold bg-orange-50/90 px-1 py-0.5 rounded text-[10px]">
+                          <span className="text-orange-700 font-bold bg-orange-50/90 px-1 py-0.5 rounded text-xs">
                             {w.pengerjaan}
                           </span>
                         </td>
                         <td className="py-1.5 px-0.5 text-center">
-                          <span className="text-pink-700 font-bold bg-pink-50/90 px-1 py-0.5 rounded text-[10px]">
+                          <span className="text-pink-700 font-bold bg-pink-50/90 px-1 py-0.5 rounded text-xs">
                             {w.terbangun}
                           </span>
                         </td>
                         <td className="py-1.5 px-0.5 text-center">
-                          <span className="text-emerald-700 font-bold bg-emerald-50/90 px-1 py-0.5 rounded text-[10px]">
+                          <span className="text-emerald-700 font-bold bg-emerald-50/90 px-1 py-0.5 rounded text-xs">
                             {w.dibayarkan}
                           </span>
                         </td>
@@ -463,7 +429,7 @@ export default function HomePage() {
                 <tfoot>
                   <tr
                     onClick={() => setSelectedWilayah("Semua")}
-                    className={`border-t-2 border-slate-200 font-bold text-slate-900 text-[10.5px] cursor-pointer transition ${
+                    className={`border-t-2 border-slate-200 font-bold text-slate-900 text-xs cursor-pointer transition ${
                       selectedWilayah === "Semua"
                         ? "bg-emerald-50/80"
                         : "bg-slate-50/80 hover:bg-slate-100"
@@ -482,7 +448,6 @@ export default function HomePage() {
             </aside>
           )}
 
-          {/* Tombol buka statistik jika ditutup */}
           {!showStatistik && (
             <button
               onClick={() => setShowStatistik(true)}
@@ -493,7 +458,6 @@ export default function HomePage() {
             </button>
           )}
 
-          {/* CONTAINER MAP */}
           <div className="w-full h-full relative flex-1">
             <MapView
               items={filteredData}
@@ -504,7 +468,6 @@ export default function HomePage() {
         </main>
       </div>
 
-      {/* SIDE DRAWER DETAIL RUMAH & BERITA ACARA */}
       <HouseDetailModal
         house={activeModalHouse}
         onClose={() => setActiveModalHouse(null)}

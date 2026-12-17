@@ -12,8 +12,8 @@ export const AUTH_STORAGE_KEY = "baznas_bedah_rumah_auth";
 const ACCESS_MATRIX_KEY = "baznas_bedah_rumah_access_matrix_v1";
 const LOGIN_ATTEMPT_KEY = "baznas_bedah_rumah_login_attempts";
 
-const SESSION_TIMEOUT_MS = 30 * 60 * 1000; // NFR-02: 30 menit tidak aktif
-const MAX_FAILED_ATTEMPTS = 5; // NFR-02: kunci akun setelah 5x gagal login
+const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
+const MAX_FAILED_ATTEMPTS = 5;
 const LOCK_DURATION_MS = 5 * 60 * 1000;
 
 interface LoginAttemptState {
@@ -58,8 +58,6 @@ export function loginWithCredentials(
 
   const identifier = identifierInput.trim().toLowerCase();
 
-  // Mendukung username singkat (misal "superadmin") maupun email lengkap BRD ("superadmin@baznasbazisdki.id")
-  // serta alias lama "admin" / "baznas2026"
   const matched =
     DEMO_ACCOUNTS.find(
       (acc) =>
@@ -122,7 +120,6 @@ export function getAuthSession(): AuthSession | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as AuthSession;
 
-    // Migrasi sesi lama jika belum memiliki role
     if (!parsed.role) {
       return null;
     }
@@ -164,7 +161,6 @@ export function loadAccessMatrix(): AccessMatrix {
 
 export function saveAccessMatrix(matrix: AccessMatrix): void {
   if (typeof window === "undefined") return;
-  // FR-68: Hak akses Super Admin pada pengaturan tidak dapat dihapus
   matrix.pengaturan.superadmin = { input: true, approve: true, view: true };
   window.localStorage.setItem(ACCESS_MATRIX_KEY, JSON.stringify(matrix));
 }

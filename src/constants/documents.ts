@@ -19,6 +19,36 @@ export const INITIAL_9_DOCUMENTS: MasterDocumentDef[] = [
   { docId: "DOC-09", nama: "Dokumentasi kondisi rumah terbaru", tahap: "Pengajuan", pelaku: "Admin Wilayah", wajib: true, keterangan: "Minimal 4 foto (depan, dalam, atap, sanitasi)" },
 ];
 
+export const SAMPLE_9_DOC_ASSETS: Record<string, string> = {
+  "DOC-01": "/assets/contoh_ktp.png",
+  "DOC-02": "/assets/contoh_kartu%20keluarga.webp",
+  "DOC-03": "/assets/contoh_sktm.webp",
+  "DOC-04": "/assets/contoh_ahli%20waris.webp",
+  "DOC-05": "/assets/contoh_legalitas%20tanah.jpg",
+  "DOC-06": "/assets/contoh_Rekomendasi%20kelurahan.webp",
+  "DOC-07": "/assets/contoh_surat_tidak_sengketa.webp",
+  "DOC-08": "/assets/contoh_pakta_integritas.webp",
+};
+
+export const SAMPLE_HOUSE_CONDITION_PHOTOS: { label: string; src: string }[] = [
+  {
+    label: "Tampak Depan",
+    src: "https://images.unsplash.com/photo-1590381105924-c72589b9ef3f?auto=format&fit=crop&w=600&q=80",
+  },
+  {
+    label: "Ruang Dalam",
+    src: "https://baznasbazisdki.id/assets/img/article/blobid1727065573228.jpg",
+  },
+  {
+    label: "Kondisi Atap",
+    src: "https://images.unsplash.com/photo-1541888946425-d0fbb186f5f7?auto=format&fit=crop&w=600&q=80",
+  },
+  {
+    label: "Sanitasi",
+    src: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=600&q=80",
+  },
+];
+
 export const ALL_21_DOCUMENTS: MasterDocumentDef[] = [
   ...INITIAL_9_DOCUMENTS,
   { docId: "DOC-10", nama: "Hasil survei rumah sebelum dibedah", tahap: "Survei", pelaku: "Admin Wilayah", wajib: true },

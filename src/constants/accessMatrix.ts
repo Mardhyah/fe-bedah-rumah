@@ -11,7 +11,7 @@ export const DEFAULT_ACCESS_MATRIX: AccessMatrix = {
   },
   pengajuan: {
     superadmin: { input: true, approve: false, view: true },
-    adminprovinsi: { input: false, approve: false, view: true },
+    adminprovinsi: { input: true, approve: false, view: true },
     verifikator: { input: false, approve: false, view: true },
     adminwilayah: { input: true, approve: false, view: true },
     pimpinan: { input: false, approve: false, view: true },

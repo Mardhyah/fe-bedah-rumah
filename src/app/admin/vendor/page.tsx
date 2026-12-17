@@ -10,9 +10,6 @@ export default function VendorPage() {
           <Building2 className="w-6 h-6" />
         </div>
         <h2 className="text-sm font-bold text-[#273338]">Profil &amp; Legalitas Vendor Pelaksana</h2>
-        <p className="text-xs text-slate-500 mt-1 max-w-sm">
-          Modul company profile, data PIC, dokumen legalitas, serta verifikasi vendor oleh Super Admin akan dibangun pada Fase 5.
-        </p>
       </div>
     </div>
   );

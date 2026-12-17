@@ -10,9 +10,6 @@ export default function PengaturanPage() {
           <Settings className="w-6 h-6" />
         </div>
         <h2 className="text-sm font-bold text-[#273338]">Pengaturan Super Admin</h2>
-        <p className="text-xs text-slate-500 mt-1 max-w-sm">
-          Manajemen 6 peran akun, master data wilayah/pagu/target tahunan, dan Matriks Checklist Hak Akses (FR-66) akan dibangun pada Fase 6.
-        </p>
       </div>
     </div>
   );
